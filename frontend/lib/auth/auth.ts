@@ -20,4 +20,4 @@ export async function login(username: string, password: string) {
       role: "admin",
     },
   };
-} 
+}  
