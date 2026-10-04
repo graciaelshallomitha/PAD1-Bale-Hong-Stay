@@ -12,6 +12,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-forest: #33463c;
+  --color-gold: #e2b35a;
+  --color-gold-text: #cfa23d;
+  --color-cream: #faf8f0; 
 
   /* Typography */
   --font-sans: var(--font-jost);
