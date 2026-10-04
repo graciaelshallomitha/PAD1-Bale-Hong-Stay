@@ -5,12 +5,14 @@ import "./globals.css";
 const crimsonPro = Crimson_Pro({
   subsets: ["latin"],
   variable: "--font-crimson-pro",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 const jost = Jost({
   subsets: ["latin"],
   variable: "--font-jost",
+  style: ["normal", "italic"],
   display: "swap",
 });
 

@@ -1,11 +1,13 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import AdminSidebar from "@/components/admin/layout/AdminSidebar";
+import LogoutDialog from "@/components/admin/logout/LogoutDialog";
 import { ADMIN_NAV } from "@/lib/admin/navigation";
+import { logout } from "@/lib/auth/auth";
 
 function getTitle(pathname: string) {
   if (pathname === "/admin/dashboard") return "Dashboard Admin";
@@ -14,7 +16,26 @@ function getTitle(pathname: string) {
 
 export default function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  function openLogoutDialog() {
+    setIsOpen(false); // close the mobile drawer first, if it is open
+    setIsLogoutOpen(true);
+  }
+
+  async function handleConfirmLogout() {
+    setIsLoggingOut(true);
+
+    try {
+      await logout(); // TODO: real API call later; handle failure (show an error) then
+      router.replace("/admin/login");
+    } finally {
+      setIsLoggingOut(false);
+    }
+  }
 
   // Close the mobile drawer with the Escape key.
   useEffect(() => {
@@ -30,7 +51,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-cream">
       {/* Desktop sidebar (>= lg) */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[275px] lg:block">
-        <AdminSidebar />
+        <AdminSidebar onLogoutClick={openLogoutDialog} />
       </aside>
 
       {/* Mobile/tablet drawer (< lg) */}
@@ -45,7 +66,10 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             id="admin-drawer"
             className="relative h-full w-[280px] max-w-[85vw]"
           >
-            <AdminSidebar onNavigate={() => setIsOpen(false)} />
+            <AdminSidebar
+              onNavigate={() => setIsOpen(false)}
+              onLogoutClick={openLogoutDialog}
+            />
           </aside>
         </div>
       )}
@@ -72,6 +96,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
         <main className="px-4 py-8 sm:px-8 lg:px-[60px]">{children}</main>
       </div>
+
+      <LogoutDialog
+        open={isLogoutOpen}
+        isLoading={isLoggingOut}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={handleConfirmLogout}
+      />
     </div>
   );
 } 

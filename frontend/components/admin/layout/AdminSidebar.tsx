@@ -2,24 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 import Icon from "@/components/admin/ui/Icon";
 import { ADMIN_NAV } from "@/lib/admin/navigation";
-import { logout } from "@/lib/auth/auth";
 
 type AdminSidebarProps = {
   onNavigate?: () => void; // used by the mobile drawer to close itself
+  onLogoutClick: () => void; // parent decides what happens (opens the confirm dialog)
 };
 
-export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
+export default function AdminSidebar({
+  onNavigate,
+  onLogoutClick,
+}: AdminSidebarProps) {
   const pathname = usePathname();
-  const router = useRouter();
-
-  async function handleLogout() {
-    await logout();
-    router.replace("/admin/login");
-  }
 
   return (
     <div className="flex h-full flex-col bg-forest px-4 pb-6 pt-8 text-white">
@@ -63,7 +60,7 @@ export default function AdminSidebar({ onNavigate }: AdminSidebarProps) {
 
       <button
         type="button"
-        onClick={handleLogout}
+        onClick={onLogoutClick}
         aria-label="Keluar dari admin"
         className="ml-auto flex size-11 items-center justify-center rounded-lg transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
       >
