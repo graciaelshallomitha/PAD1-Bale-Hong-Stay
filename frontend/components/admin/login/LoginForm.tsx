@@ -40,7 +40,7 @@ export default function LoginForm() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#F8F6ED] px-4 py-6 sm:px-6 sm:py-8">
+    <main className="min-h-dvh bg-cream px-6 py-6 sm:px-8 sm:py-8">    
       <div className="flex min-h-[calc(100dvh-3rem)] items-center justify-center sm:min-h-[calc(100dvh-4rem)]">
         <section className="w-full max-w-[752px] rounded-[24px] bg-white px-6 py-9 shadow-[0_4px_14px_rgba(0,0,0,0.30)] sm:px-10 sm:py-11 md:px-[64px] md:py-[56px]">
           <div className="mx-auto w-full max-w-[622px]">

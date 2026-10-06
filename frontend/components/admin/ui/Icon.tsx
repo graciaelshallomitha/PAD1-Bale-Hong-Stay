@@ -28,4 +28,4 @@ export default function Icon({ name, className = "size-6" }: IconProps) {
       }}
     />
   );
-} 
+}
