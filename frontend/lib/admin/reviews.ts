@@ -15,6 +15,7 @@ export type Review = {
 };
 
 let reviews: Review[] = [
+  { id: "r-012", rating: 5, author: null, createdAt: "2026-10-07T08:00:00Z", isArchived: false, content: "Kami menginap tiga malam bersama keluarga dan seluruh pengalamannya sangat menyenangkan. Kamar luas dan bersih, pendingin ruangan berfungsi baik, dan kasurnya nyaman sehingga anak-anak bisa tidur nyenyak. Petugas resepsionis ramah, membantu membawakan barang, dan memberi rekomendasi tempat makan di sekitar. Sarapan tersedia tepat waktu dengan pilihan menu yang cukup beragam. Satu masukan kecil: area parkir agak sempit saat akhir pekan, tetapi staf membantu mengatur kendaraan. Secara keseluruhan kami sangat puas dan berencana kembali pada liburan berikutnya." },
   { id: "r-011", rating: 5, author: null, createdAt: "2026-10-06T09:15:00Z", isArchived: false, content: "Kamarnya bersih dan nyaman, pelayanannya ramah sekali. Suasananya tenang dan cocok untuk melepas penat. Pasti menginap lagi di sini." },
   { id: "r-010", rating: 4, author: "Dewi", createdAt: "2026-10-05T14:40:00Z", isArchived: false, content: "Fasilitas lengkap dan lokasinya strategis. Sarapannya enak, hanya saja tempat parkir agak sempit saat akhir pekan." },
   { id: "r-009", rating: 5, author: null, createdAt: "2026-10-04T08:05:00Z", isArchived: false, content: "Staf sangat membantu dan responsif. Kamar luas, kasur empuk, dan area bersantainya terawat. Sangat direkomendasikan untuk keluarga." },

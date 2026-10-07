@@ -7,7 +7,7 @@ import type { ChangeEvent } from "react";
 import Icon from "@/components/admin/ui/Icon";
 import type { RoomImage } from "@/lib/admin/rooms";
 
-const MAX_FILE_SIZE_MB = 5; // our assumption, not in the design
+const MAX_FILE_SIZE_MB = 10; // our assumption, not in the design
 // SVG is excluded on purpose: it can contain scripts.
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -99,9 +99,9 @@ export default function ImagesField({ images, onAdd, onRemove }: ImagesFieldProp
                 onClick={() => onRemove(image)}
                 aria-label={`Hapus gambar kamar ${index + 1}`}
                 aria-haspopup="dialog"
-                className="absolute right-4 bottom-4 flex size-[43px] items-center justify-center rounded-[6px] border border-forest bg-cream/90 text-forest transition hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
+                className="absolute right-4 bottom-4 flex size-10.75 items-center justify-center rounded-[6px] border border-forest bg-cream/90 text-forest transition hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
               >
-                <Icon name="trash" className="size-5" />
+                <Icon name="trash" className="size-7" />
               </button>
             </li>
           ))}
