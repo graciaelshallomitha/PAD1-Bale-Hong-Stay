@@ -15,7 +15,7 @@ const LATEST_LIMIT = 6;
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "latest", label: "Review Terbaru" },
   { value: "all", label: "Semua Review" },
-  { value: "archived", label: "Review diarsipkan" },
+  { value: "archived", label: "Review Diarsipkan" },
 ];
 
 // Not in the design: wording is ours.
@@ -98,7 +98,11 @@ export default function ReviewManager() {
   return (
     <>
       <PageHeader title="Kelola Review">
-        <div role="group" aria-label="Filter review" className="flex flex-wrap gap-2 sm:gap-4">
+        <div
+          role="group"
+          aria-label="Filter review"
+          className="-mx-6 -my-1 flex gap-2 overflow-x-auto px-6 py-1 [scrollbar-width:none] sm:mx-0 sm:gap-4 sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
           {FILTERS.map(({ value, label }) => {
             const isActive = filter === value;
 
@@ -106,9 +110,16 @@ export default function ReviewManager() {
               <button
                 key={value}
                 type="button"
-                onClick={() => setFilter(value)}
+                onClick={(event) => {
+                  setFilter(value);
+                  event.currentTarget.scrollIntoView({
+                    behavior: "smooth",
+                    inline: "nearest",
+                    block: "nearest",
+                  });
+                }}
                 aria-pressed={isActive}
-                className={`h-[34px] rounded-full border border-[#4F7060] px-4 text-[15px] font-medium tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7060]/40 focus-visible:ring-offset-2 ${
+                className={`shrink-0 whitespace-nowrap h-[34px] rounded-full border border-[#4F7060] px-4 text-[15px] font-medium tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7060]/40 focus-visible:ring-offset-2 ${
                   isActive
                     ? "bg-[#4F7060] text-white"
                     : "bg-transparent text-[#4F7060] hover:bg-[#4F7060]/10"

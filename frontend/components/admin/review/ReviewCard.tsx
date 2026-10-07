@@ -38,7 +38,8 @@ export default function ReviewCard({ review, onToggleArchive }: ReviewCardProps)
           title={actionLabel}
           className="flex size-10 shrink-0 items-center justify-center rounded-[8px] border border-forest text-forest transition hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
         >
-          <Icon name={review.isArchived ? "unarchive" : "archive"} className="size-5" />
+          <Icon name={review.isArchived ? "unarchive" : "archive"} className="size-7" />
+          
         </button>
       </div>
     </article>
