@@ -23,13 +23,13 @@ const DIALOG_COPY = {
   "delete-facility": {
     title: "Hapus Fasilitas?",
     description:
-      "Anda yakin ingin menghapus fasilitas ini? Fasilitas yang dihapus tidak dapat ditampilkan Kembali.",
+      "Anda yakin ingin menghapus fasilitas ini? Fasilitas yang dihapus tidak dapat ditampilkan kembali.",
     confirmLabel: "Hapus",
   },
   "delete-image": {
     title: "Hapus Gambar?",
     description:
-      "Anda yakin ingin menghapus gambar ini? Gambar yang dihapus tidak dapat ditampilkan Kembali.",
+      "Anda yakin ingin menghapus gambar ini? Gambar yang dihapus tidak dapat ditampilkan kembali.",
     confirmLabel: "Hapus",
   },
   save: {
