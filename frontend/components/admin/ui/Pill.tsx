@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 // One single-line, horizontally scrollable row of pill buttons.
@@ -25,31 +26,49 @@ export function PillRow({
 
 type PillProps = {
   children: ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
+  // With `href` the pill is a real link (navigates to another page).
+  href?: string;
   active?: boolean;
   // true  -> a selectable option (announces pressed state)
-  // false -> a plain action button such as "+ Tambah Kamar"
+  // false -> a plain action / link such as "+ Tambah Kamar"
   toggle?: boolean;
 };
 
-export function Pill({ children, onClick, active = false, toggle = true }: PillProps) {
+export function Pill({
+  children,
+  onClick,
+  href,
+  active = false,
+  toggle = true,
+}: PillProps) {
+  const className = `inline-flex h-[34px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#4F7060] px-4 text-[15px] font-medium tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7060]/40 focus-visible:ring-offset-2 ${
+    active
+      ? "bg-[#4F7060] text-white"
+      : "bg-transparent text-[#4F7060] hover:bg-[#4F7060]/10"
+  }`;
+
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+
   return (
     <button
       type="button"
       aria-pressed={toggle ? active : undefined}
       onClick={(event) => {
-        onClick();
+        onClick?.();
         event.currentTarget.scrollIntoView({
           behavior: "smooth",
           inline: "nearest",
           block: "nearest",
         });
       }}
-      className={`h-[34px] shrink-0 whitespace-nowrap rounded-full border border-[#4F7060] px-4 text-[15px] font-medium tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7060]/40 focus-visible:ring-offset-2 ${
-        active
-          ? "bg-[#4F7060] text-white"
-          : "bg-transparent text-[#4F7060] hover:bg-[#4F7060]/10"
-      }`}
+      className={className}
     >
       {children}
     </button>
