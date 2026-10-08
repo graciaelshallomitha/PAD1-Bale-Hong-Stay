@@ -51,6 +51,7 @@ export default function ImagesField({ images, onAdd, onRemove }: ImagesFieldProp
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
+          aria-describedby="images-hint"
           className="h-9 rounded-full border border-[#4F7060] px-4 text-[18px] font-medium text-[#4F7060] transition hover:bg-[#4F7060]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7060]/40 focus-visible:ring-offset-2"
         >
           + Tambah Gambar
@@ -67,6 +68,10 @@ export default function ImagesField({ images, onAdd, onRemove }: ImagesFieldProp
           aria-hidden="true"
         />
       </div>
+
+      <p id="images-hint" className="mt-2 text-[14px] leading-5 font-light text-forest/70">
+        Format JPG, PNG, atau WebP. Maksimal {MAX_FILE_SIZE_MB} MB per gambar.
+      </p>
 
       {error && (
         <p role="alert" className="mt-2 text-[16px] leading-6 font-light text-red-500">

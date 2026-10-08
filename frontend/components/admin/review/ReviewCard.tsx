@@ -26,7 +26,11 @@ export default function ReviewCard({ review, onToggleArchive }: ReviewCardProps)
     if (!element || isExpanded) return;
 
     const observer = new ResizeObserver(() => {
-      setIsTruncated(element.scrollHeight > element.clientHeight + 1);
+      const lineHeight = parseFloat(getComputedStyle(element).lineHeight) || 20;
+      const hiddenHeight = element.scrollHeight - element.clientHeight;
+
+      // Truncated only if at least half a line is really hidden.
+      setIsTruncated(hiddenHeight > lineHeight / 2);
     });
     observer.observe(element);
 
