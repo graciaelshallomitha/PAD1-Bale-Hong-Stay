@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import AddImageButton from "@/components/admin/gallery/AddImageButton";
 import GalleryGrid from "@/components/admin/gallery/GalleryGrid";
 import { PageContent, PageHeader } from "@/components/admin/layout/PageHeader";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
+import FloatingAddButton from "@/components/admin/ui/FloatingAddButton";
 import { Pill, PillRow } from "@/components/admin/ui/Pill";
 import { GALLERY_CATEGORIES, deleteGalleryImage, getGalleryImages } from "@/lib/admin/gallery";
 import type { GalleryCategory, GalleryImage } from "@/lib/admin/gallery";
@@ -97,14 +97,9 @@ export default function GalleryManager() {
           <GalleryGrid images={visibleImages} onDelete={setPending} />
         )}
 
-        {/* Only on "Semua Gambar" (the Tambah page asks for the category itself).
-            Below lg: normal flow, below the gallery, aligned right.
-            lg and up: floats at the right edge, vertically in the middle of the
-            screen (as in the design), whatever the length of the gallery. */}
+        {/* Only on "Semua Gambar" (the Tambah page asks for the category itself). */}
         {images !== null && filter === "all" && (
-            <div className="fixed top-1/2 right-3 z-20 -translate-y-1/2 sm:right-4 xl:right-6">
-                <AddImageButton />
-            </div>
+          <FloatingAddButton href="/admin/gallery/tambah" label="Tambah gambar" />
         )}
       </PageContent>
 

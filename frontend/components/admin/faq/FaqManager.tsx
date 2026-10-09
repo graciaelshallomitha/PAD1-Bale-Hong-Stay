@@ -69,9 +69,7 @@ export default function FaqManager() {
         ) : faqs.length === 0 ? (
           <p className="text-[16px] font-light text-[#222222]">Belum ada FAQ.</p>
         ) : (
-          // The right padding keeps a free lane for the floating "+" button on
-          // narrow screens, so it never covers the edit/delete buttons.
-          <ul className="max-w-[814px] space-y-5 pr-14 sm:pr-16 xl:pr-0">
+          <ul className="max-w-[814px] space-y-5">
             {faqs.map((faq) => (
               <li key={faq.id}>
                 <FaqCard faq={faq} onDelete={setPending} />

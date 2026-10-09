@@ -50,7 +50,11 @@ export function Pill({
 
   if (href) {
     return (
-      <Link href={href} className={className}>
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={className}
+      >
         {children}
       </Link>
     );

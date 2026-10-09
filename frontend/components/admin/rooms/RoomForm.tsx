@@ -19,6 +19,11 @@ const TEXT_FIELDS: { key: FieldKey; label: string; numeric: boolean }[] = [
   { key: "pricePerMonth", label: "Harga /bulan", numeric: true },
 ];
 
+const STATUS_OPTIONS: { value: RoomStatus; label: string }[] = [
+  { value: "available", label: "Available" },
+  { value: "unavailable", label: "Not Available" },
+];
+
 type RoomFormProps = {
   room: Room;
   errors: FieldErrors;
@@ -55,32 +60,40 @@ export default function RoomForm({
           />
         ))}
 
-        <div>
-          <label htmlFor="room-status" className="mb-0.5 block text-[18px] leading-6 text-forest">
-            Status
-          </label>
+        {/* Radio group: two buttons of 184 x 35 with the same shape as the input fields (radius 6),
+            the selected one is filled green.
+            Real <input type="radio"> elements give us arrow-key navigation and
+            the right screen-reader behaviour for free. */}
+        <fieldset>
+          <legend className="mb-0.5 p-0 text-[18px] leading-6 text-forest">Status</legend>
 
-          <div className="relative">
-            <select
-              id="room-status"
-              value={room.status}
-              onChange={(event) => onStatusChange(event.target.value as RoomStatus)}
-              className="h-[43px] w-full appearance-none rounded-[6px] border border-forest bg-transparent px-4 pr-12 text-[18px] font-medium text-forest outline-none focus:ring-2 focus:ring-forest/20"
-            >
-              <option value="available">Tersedia</option>
-              <option value="unavailable">Tidak Tersedia</option>
-            </select>
+          <div className="flex flex-wrap gap-3">
+            {STATUS_OPTIONS.map(({ value, label }) => {
+              const isSelected = room.status === value;
 
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-forest"
-            >
-              <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+              return (
+                <label
+                  key={value}
+                  className={`relative flex h-[35px] w-[184px] cursor-pointer items-center justify-center rounded-[6px] border text-[18px] leading-none font-medium transition focus-within:ring-2 focus-within:ring-forest/30 focus-within:ring-offset-2 ${
+                    isSelected
+                      ? "border-[#4F7060] bg-[#4F7060] text-white"
+                      : "border-forest bg-transparent text-forest hover:bg-forest/5"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="room-status"
+                    value={value}
+                    checked={isSelected}
+                    onChange={() => onStatusChange(value)}
+                    className="sr-only"
+                  />
+                  {label}
+                </label>
+              );
+            })}
           </div>
-        </div>
+        </fieldset>
 
         <FacilitiesField
           facilities={room.facilities}
@@ -94,4 +107,4 @@ export default function RoomForm({
       </div>
     </div>
   );
-}
+} 

@@ -5,12 +5,12 @@ type FloatingAddButtonProps = {
   label: string; // accessible name, e.g. "Tambah FAQ"
 };
 
-// The round "+" button from the design: floats at the right edge, vertically
-// in the middle of the screen, whatever the length of the page.
+// The round "+" button from the design: floats at the right edge, at 2/3 of the
+// screen height (the circle's CENTER sits there), whatever the length of the page.
 // Filled green circle, thin white plus, soft shadow, no border.
 export default function FloatingAddButton({ href, label }: FloatingAddButtonProps) {
   return (
-    <div className="fixed top-1/2 right-3 z-20 -translate-y-1/2 sm:right-4 xl:right-6">
+    <div className="fixed top-2/3 right-3 z-20 -translate-y-1/2 sm:right-4 xl:right-6">
       <Link
         href={href}
         aria-label={label}
