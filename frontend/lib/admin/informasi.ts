@@ -8,6 +8,7 @@
 export type Section = { id: string; name: string; title: string; description: string };
 export type GeneralFacility = { id: string; name: string };
 export type Contact = { id: string; name: string; url: string };
+export type Rule = { id: string; title: string; description: string };
 export type NearbyPlace = { id: string; name: string; distance: string };
 export type LocationInfo = { address: string; mapsUrl: string };
 
@@ -52,6 +53,15 @@ function createCollection<T extends { id: string }>(initial: T[], prefix: string
       await delay();
       items = items.filter((item) => item.id !== id);
     },
+
+    // Replaces the whole list in one go (used by pages that edit a list
+    // in place and save with ONE "Simpan Perubahan" button).
+    // TODO(API): probably several calls (create / update / delete) or one bulk endpoint.
+    async saveAll(next: T[]): Promise<T[]> {
+      await delay();
+      items = next.map((item) => ({ ...item }));
+      return items.map((item) => ({ ...item }));
+    },
   };
 }
 
@@ -81,6 +91,28 @@ export const sections = createCollection<Section>(
   "sec",
 );
 
+export const rules = createCollection<Rule>(
+  [
+    {
+      id: "rule-1",
+      title: "Waktu Check-in dan Check-out",
+      description:
+        "Check-in mulai pukul 13.00 WIB dan check-out paling lambat pukul 12.00 WIB. Mohon menyesuaikan jadwal kedatangan dan kepulangan agar kamar siap untuk tamu berikutnya.",
+    },
+    {
+      id: "rule-2",
+      title: "Menjaga Kebersihan dan Fasilitas",
+      description: "Mohon menjaga kebersihan kamar dan area bersama serta merawat fasilitas yang disediakan.",
+    },
+    {
+      id: "rule-3",
+      title: "Menjaga Ketenangan",
+      description: "Mohon tidak membuat kebisingan pada malam hari agar tidak mengganggu kenyamanan tamu lain.",
+    },
+  ],
+  "rule",
+);
+
 export const facilities = createCollection<GeneralFacility>(
   ["Mushola", "Parkiran Motor", "Parkiran Mobil", "Dapur Bersama", "Lobby", "Jemuran", "Wifi"].map(
     (name, index) => ({ id: `fac-${index + 1}`, name }),
@@ -92,9 +124,7 @@ export const contacts = createCollection<Contact>(
   [
     { id: "con-1", name: "WhatsApp", url: "https://wa.me/620000000000" },
     { id: "con-2", name: "Instagram", url: "https://instagram.com/balehong" },
-    { id: "con-3", name: "Tiktok", url: "https://tiktok.com/@balehong" },
-    { id: "con-4", name: "Threads", url: "https://threads.net/@balehong" },
-    { id: "con-5", name: "Facebook", url: "https://facebook.com/balehong" },
+    { id: "con-3", name: "TikTok", url: "https://tiktok.com/@balehong" },
   ],
   "con",
 );

@@ -2,7 +2,7 @@
 // generic component (InfoEntryForm) can render all of them.
 // Adding a new form later = adding one entry here + one list in the manager.
 
-import { contacts, facilities, locationInfo, nearbyPlaces, sections } from "@/lib/admin/informasi";
+import { locationInfo, nearbyPlaces, rules, sections } from "@/lib/admin/informasi";
 import type { InfoTabKey } from "@/lib/admin/informasiTabs";
 
 export type Values = Record<string, string>;
@@ -55,40 +55,24 @@ export const ENTRY_FORMS = {
     },
   },
 
-  fasilitas: {
-    titleAdd: "Tambah Fasilitas",
-    titleEdit: "Edit Fasilitas",
-    tab: "fasilitas",
-    fields: [{ key: "name", label: "Nama", maxLength: 100 }],
-    load: async (id) => {
-      const found = await facilities.get(id);
-      return found && { name: found.name };
-    },
-    create: async (v) => {
-      await facilities.add({ name: v.name });
-    },
-    update: async (id, v) => {
-      await facilities.update(id, { name: v.name });
-    },
-  },
-
-  kontak: {
-    titleAdd: "Tambah Kontak",
-    titleEdit: "Edit Kontak",
-    tab: "kontak",
+  // NOT in the design: same pattern as the other forms (and as the FAQ form).
+  peraturan: {
+    titleAdd: "Tambah Peraturan",
+    titleEdit: "Edit Peraturan",
+    tab: "peraturan",
     fields: [
-      { key: "name", label: "Nama", maxLength: 50 },
-      { key: "url", label: "Link", maxLength: 300, url: true },
+      { key: "title", label: "Peraturan", maxLength: 150 },
+      { key: "description", label: "Deskripsi", maxLength: 1000, multiline: true },
     ],
     load: async (id) => {
-      const found = await contacts.get(id);
-      return found && { name: found.name, url: found.url };
+      const found = await rules.get(id);
+      return found && { title: found.title, description: found.description };
     },
     create: async (v) => {
-      await contacts.add({ name: v.name, url: v.url });
+      await rules.add({ title: v.title, description: v.description });
     },
     update: async (id, v) => {
-      await contacts.update(id, { name: v.name, url: v.url });
+      await rules.update(id, { title: v.title, description: v.description });
     },
   },
 
@@ -144,4 +128,4 @@ export type EntryKind = keyof typeof ENTRY_FORMS;
 
 export function isEntryKind(value: string): value is EntryKind {
   return Object.prototype.hasOwnProperty.call(ENTRY_FORMS, value);
-}
+} 

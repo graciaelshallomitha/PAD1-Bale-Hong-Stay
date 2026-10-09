@@ -1,6 +1,7 @@
 import ContactsTab from "@/components/admin/informasi/ContactsTab";
 import FacilitiesTab from "@/components/admin/informasi/FacilitiesTab";
 import LocationTab from "@/components/admin/informasi/LocationTab";
+import RulesTab from "@/components/admin/informasi/RulesTab";
 import SectionsTab from "@/components/admin/informasi/SectionsTab";
 import { PageContent, PageHeader } from "@/components/admin/layout/PageHeader";
 import { Pill, PillRow } from "@/components/admin/ui/Pill";
@@ -27,13 +28,7 @@ export default function InformasiView({ tab }: { tab: InfoTabKey }) {
         {tab === "fasilitas" && <FacilitiesTab />}
         {tab === "kontak" && <ContactsTab />}
         {tab === "lokasi" && <LocationTab />}
-
-        {/* No design yet: add the tab content here once the designer delivers it. */}
-        {tab === "peraturan" && (
-          <p className="text-[16px] font-light text-[#222222]">
-            Peraturan Umum belum tersedia.
-          </p>
-        )}
+        {tab === "peraturan" && <RulesTab />}
       </PageContent>
     </>
   );
