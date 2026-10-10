@@ -20,7 +20,7 @@ export default function FloatingAddButton({ label, href, onClick }: FloatingAddB
   );
 
   return (
-    <div className="fixed top-2/3 right-3 z-20 -translate-y-1/2 sm:right-4 xl:right-6">
+    <div className="fixed top-2/3 right-3 z-20 -translate-y-1/2 sm:right-4 lg:right-[calc(var(--sidebar-width)+1rem)] xl:right-[calc(var(--sidebar-width)+1.5rem)]">
       {href ? (
         <Link href={href} aria-label={label} title={label} className={className}>
           {plus}

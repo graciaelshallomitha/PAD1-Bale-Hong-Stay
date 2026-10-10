@@ -2,7 +2,7 @@
 // generic component (InfoEntryForm) can render all of them.
 // Adding a new form later = adding one entry here + one list in the manager.
 
-import { locationInfo, nearbyPlaces, rules, sections } from "@/lib/admin/informasi";
+import { rules, sections } from "@/lib/admin/informasi";
 import type { InfoTabKey } from "@/lib/admin/informasiTabs";
 
 export type Values = Record<string, string>;
@@ -75,57 +75,10 @@ export const ENTRY_FORMS = {
       await rules.update(id, { title: v.title, description: v.description });
     },
   },
-
-  // NOT in the design: the three forms below follow the pattern of the others.
-  alamat: {
-    titleEdit: "Edit Lokasi",
-    tab: "lokasi",
-    fields: [{ key: "address", label: "Lokasi", maxLength: 255 }],
-    load: async () => {
-      const found = await locationInfo.get();
-      return { address: found.address };
-    },
-    update: async (_id, v) => {
-      await locationInfo.update({ address: v.address });
-    },
-  },
-
-  maps: {
-    titleEdit: "Edit Maps",
-    tab: "lokasi",
-    fields: [{ key: "mapsUrl", label: "Maps", maxLength: 500, url: true }],
-    load: async () => {
-      const found = await locationInfo.get();
-      return { mapsUrl: found.mapsUrl };
-    },
-    update: async (_id, v) => {
-      await locationInfo.update({ mapsUrl: v.mapsUrl });
-    },
-  },
-
-  setempat: {
-    titleAdd: "Tambah Fasilitas Setempat",
-    titleEdit: "Edit Fasilitas Setempat",
-    tab: "lokasi",
-    fields: [
-      { key: "name", label: "Fasilitas Setempat", maxLength: 100 },
-      { key: "distance", label: "Jarak", maxLength: 30 },
-    ],
-    load: async (id) => {
-      const found = await nearbyPlaces.get(id);
-      return found && { name: found.name, distance: found.distance };
-    },
-    create: async (v) => {
-      await nearbyPlaces.add({ name: v.name, distance: v.distance });
-    },
-    update: async (id, v) => {
-      await nearbyPlaces.update(id, { name: v.name, distance: v.distance });
-    },
-  },
 } satisfies Record<string, FormDef>;
 
 export type EntryKind = keyof typeof ENTRY_FORMS;
 
 export function isEntryKind(value: string): value is EntryKind {
   return Object.prototype.hasOwnProperty.call(ENTRY_FORMS, value);
-} 
+}

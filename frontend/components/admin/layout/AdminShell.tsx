@@ -43,13 +43,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-cream">
       {/* Desktop sidebar (>= lg) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[275px] lg:block">
+      <aside className="fixed inset-y-0 right-0 z-30 hidden w-[var(--sidebar-width)] lg:block">
         <AdminSidebar onLogoutClick={openLogoutDialog} />
       </aside>
 
       {/* Mobile/tablet drawer (< lg) */}
       {isOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
+        <div className="fixed inset-0 z-40 flex justify-end lg:hidden">
           <div
             className="absolute inset-0 bg-black/50"
             onClick={() => setIsOpen(false)}
@@ -67,10 +67,10 @@ export default function AdminShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <div className="lg:pl-[275px]">
+      <div className="lg:pr-[var(--sidebar-width)]">
         {/* Mobile-only bar that holds the menu button. The page title now
             lives in each page's <PageHeader>. */}
-        <div className="sticky top-0 z-20 flex h-14 items-center bg-cream px-4 lg:hidden">
+        <div className="sticky top-0 z-20 flex h-14 items-center justify-end bg-cream px-4 lg:hidden">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
@@ -96,4 +96,4 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       />
     </div>
   );
-} 
+}

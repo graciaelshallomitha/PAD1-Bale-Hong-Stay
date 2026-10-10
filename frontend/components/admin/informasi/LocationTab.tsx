@@ -1,37 +1,173 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import ManagedList from "@/components/admin/informasi/ManagedList";
-import { DeleteButton, EditLink, FieldLabel, ValueBox } from "@/components/admin/informasi/parts";
+import InlineEditField from "@/components/admin/informasi/InlineEditField";
+import { DeleteButton, FieldLabel } from "@/components/admin/informasi/parts";
+import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
+import FloatingAddButton from "@/components/admin/ui/FloatingAddButton";
+import Icon from "@/components/admin/ui/Icon";
 import { locationInfo, nearbyPlaces } from "@/lib/admin/informasi";
-import type { LocationInfo } from "@/lib/admin/informasi";
+import type { NearbyPlace } from "@/lib/admin/informasi";
+import { isHttpUrl } from "@/lib/admin/informasiForms";
 
-// Column titles of the list (desktop only: on phones each row labels itself).
-const listHeader = (
-  <div className="mb-1 hidden max-w-[640px] items-end gap-[11px] sm:flex">
-    <FieldLabel className="mb-0 flex-1">Fasilitas Setempat</FieldLabel>
-    <FieldLabel className="mb-0 w-[140px]">Jarak</FieldLabel>
-    <span className="w-[97px] shrink-0" aria-hidden="true" />
-  </div>
-);
+// Our assumptions, not in the design. Laravel must validate again.
+const MAX_ADDRESS = 255;
+const MAX_URL = 500;
+const MAX_NAME = 100;
+const MAX_DISTANCE = 30;
 
-const miniLabel = "mb-0.5 block text-[14px] font-medium text-[#4F7060] sm:sr-only";
+type DraftPlace = NearbyPlace & { isNew?: boolean };
+type Draft = { address: string; mapsUrl: string; places: DraftPlace[] };
+
+type DialogState = { type: "delete"; id: string } | { type: "save" } | null;
+type Feedback = { kind: "success" | "error"; text: string } | null;
+
+// Wording is a draft: not in the design.
+const DIALOG_COPY = {
+  delete: {
+    title: "Hapus Fasilitas Setempat?",
+    description:
+      "Anda yakin ingin menghapus data ini? Data yang dihapus tidak dapat ditampilkan kembali.",
+    confirmLabel: "Hapus",
+  },
+  save: {
+    title: "Simpan Perubahan?",
+    description: "Anda yakin ingin menyimpan perubahan ini?",
+    confirmLabel: "Simpan",
+  },
+} as const;
+
+// Error keys: "address", "mapsUrl", and "<placeId>:name" / "<placeId>:distance".
+function validate(draft: Draft): Record<string, string> {
+  const found: Record<string, string> = {};
+
+  if (!draft.address.trim()) found.address = "Lokasi wajib diisi.";
+
+  const maps = draft.mapsUrl.trim();
+  if (!maps) found.mapsUrl = "Link maps wajib diisi.";
+  else if (!isHttpUrl(maps)) found.mapsUrl = "Link harus diawali http:// atau https://.";
+
+  for (const place of draft.places) {
+    if (!place.name.trim()) found[`${place.id}:name`] = "Nama fasilitas setempat wajib diisi.";
+    if (!place.distance.trim()) found[`${place.id}:distance`] = "Jarak wajib diisi.";
+  }
+
+  return found;
+}
+
+const boxBase =
+  "min-h-[43px] rounded-[6px] border transition focus-within:ring-2";
+const boxColor = (hasError: boolean) =>
+  hasError
+    ? "border-red-500 focus-within:ring-red-500/20"
+    : "border-forest focus-within:ring-forest/20";
+
+// Name and distance stay on ONE line, also on phones. The pencil is a separate
+// button next to the delete button and switches the whole row (both fields) to edit mode.
+function PlaceRow({
+  place,
+  nameError,
+  distanceError,
+  onChange,
+  onRemove,
+}: {
+  place: DraftPlace;
+  nameError?: string;
+  distanceError?: string;
+  onChange: (field: "name" | "distance", value: string) => void;
+  onRemove: () => void;
+}) {
+  const nameRef = useRef<HTMLInputElement>(null);
+  const [isEditing, setIsEditing] = useState(Boolean(place.isNew));
+  const startedAsNew = useRef(Boolean(place.isNew));
+
+  // A row that was just added: bring it into view (it may be far down the list).
+  useEffect(() => {
+    if (startedAsNew.current) {
+      nameRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, []);
+
+  const editBg = isEditing ? "bg-white" : "bg-transparent";
+  const label = place.name || "baru";
+
+  return (
+    <div>
+      <div className="flex items-start gap-2 sm:gap-[11px]">
+        <div className={`flex min-w-0 flex-1 items-center ${boxBase} ${boxColor(Boolean(nameError))} ${editBg}`}>
+          <input
+            ref={nameRef}
+            type="text"
+            value={place.name}
+            readOnly={!isEditing}
+            autoFocus={place.isNew}
+            maxLength={MAX_NAME}
+            autoComplete="off"
+            aria-label="Fasilitas setempat"
+            aria-invalid={Boolean(nameError)}
+            onChange={(event) => onChange("name", event.target.value)}
+            className="h-[41px] w-full min-w-0 bg-transparent px-3 text-[18px] font-light text-[#222222] outline-none sm:px-4"
+          />
+        </div>
+
+        <div className={`w-[88px] shrink-0 sm:w-[140px] ${boxBase} ${boxColor(Boolean(distanceError))} ${editBg}`}>
+          <input
+            type="text"
+            value={place.distance}
+            readOnly={!isEditing}
+            maxLength={MAX_DISTANCE}
+            autoComplete="off"
+            aria-label="Jarak"
+            aria-invalid={Boolean(distanceError)}
+            onChange={(event) => onChange("distance", event.target.value)}
+            className="h-[41px] w-full bg-transparent px-3 text-[18px] font-light text-[#222222] outline-none sm:px-4"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsEditing(true);
+            nameRef.current?.focus();
+          }}
+          aria-label={`Ubah fasilitas setempat ${label}`}
+          title="Ubah"
+          className="flex size-[43px] shrink-0 items-center justify-center rounded-[6px] border border-forest text-forest transition hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
+        >
+          <Icon name="edit" className="size-5" />
+        </button>
+
+        <DeleteButton onClick={onRemove} label={`Hapus fasilitas setempat ${label}`} />
+      </div>
+
+      {(nameError || distanceError) && (
+        <p role="alert" className="mt-1 text-[16px] leading-6 font-light text-red-500">
+          * {[nameError, distanceError].filter(Boolean).join(" ")}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function LocationTab() {
-  const [location, setLocation] = useState<LocationInfo | null>(null);
-  const [error, setError] = useState("");
+  const [draft, setDraft] = useState<Draft | null>(null); // working copy (null = loading)
+  const [isDirty, setIsDirty] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     let ignore = false;
 
-    locationInfo
-      .get()
-      .then((data) => {
-        if (!ignore) setLocation(data);
+    Promise.all([locationInfo.get(), nearbyPlaces.list()])
+      .then(([location, places]) => {
+        if (!ignore) setDraft({ address: location.address, mapsUrl: location.mapsUrl, places });
       })
       .catch(() => {
-        if (!ignore) setError("Gagal memuat lokasi. Silakan muat ulang halaman.");
+        if (!ignore) setLoadError("Gagal memuat lokasi. Silakan muat ulang halaman.");
       });
 
     return () => {
@@ -39,65 +175,231 @@ export default function LocationTab() {
     };
   }, []);
 
-  return (
-    <div className="space-y-6">
-      <div className="max-w-[640px] space-y-2.5">
-        {error && (
-          <p role="alert" className="text-[16px] leading-6 font-light text-red-500">
-            * {error}
-          </p>
-        )}
+  // Warn on refresh / tab close with unsaved changes.
+  // (Clicking another tab or a sidebar link is NOT covered: the App Router has no built-in guard.)
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty]);
 
+  // Every edit goes through here (keep `change` pure: no ids or side effects inside it).
+  function change(update: (current: Draft) => Draft) {
+    setDraft((current) => (current ? update(current) : current));
+    setIsDirty(true);
+    setFeedback(null);
+  }
+
+  function clearError(key: string) {
+    setErrors((current) => ({ ...current, [key]: "" }));
+  }
+
+  function handlePlaceChange(id: string, field: "name" | "distance", value: string) {
+    change((d) => ({
+      ...d,
+      places: d.places.map((p) => (p.id === id ? { ...p, [field]: value } : p)),
+    }));
+    clearError(`${id}:${field}`);
+  }
+
+  function handleAdd() {
+    const created: DraftPlace = {
+      id: `new-${crypto.randomUUID()}`,
+      name: "",
+      distance: "",
+      isNew: true,
+    };
+    change((d) => ({ ...d, places: [...d.places, created] }));
+  }
+
+  function handleRemoveRequest(place: DraftPlace) {
+    // A brand-new row with nothing typed: just drop it, no popup needed.
+    if (place.isNew && !place.name.trim() && !place.distance.trim()) {
+      change((d) => ({ ...d, places: d.places.filter((p) => p.id !== place.id) }));
+      return;
+    }
+    setDialog({ type: "delete", id: place.id });
+  }
+
+  function handleSaveClick() {
+    if (!draft) return;
+
+    const found = validate(draft);
+    setErrors(found);
+
+    if (Object.keys(found).length > 0) {
+      setFeedback({ kind: "error", text: "Periksa kembali kolom yang ditandai." });
+      return;
+    }
+
+    setDialog({ type: "save" });
+  }
+
+  async function confirmSave() {
+    if (!draft) return;
+
+    setIsSaving(true);
+
+    try {
+      const address = draft.address.trim();
+      const mapsUrl = draft.mapsUrl.trim();
+      const places = draft.places.map(({ id, name, distance }) => ({
+        id,
+        name: name.trim(),
+        distance: distance.trim(),
+      }));
+
+      // TODO(API): the real API may need separate calls, so one of them could
+      // succeed while the other fails. Decide with the backend how to handle that.
+      const [, savedPlaces] = await Promise.all([
+        locationInfo.update({ address, mapsUrl }),
+        nearbyPlaces.saveAll(places),
+      ]);
+
+      setDraft({ address, mapsUrl, places: savedPlaces });
+      setIsDirty(false);
+      setFeedback({ kind: "success", text: "Perubahan berhasil disimpan." });
+    } catch {
+      setFeedback({ kind: "error", text: "Gagal menyimpan perubahan. Silakan coba lagi." });
+    } finally {
+      setIsSaving(false);
+      setDialog(null);
+    }
+  }
+
+  function handleConfirm() {
+    if (!dialog) return;
+
+    if (dialog.type === "delete") {
+      // Removed from the working copy only; permanent after "Simpan Perubahan".
+      change((d) => ({ ...d, places: d.places.filter((p) => p.id !== dialog.id) }));
+      setDialog(null);
+    } else {
+      void confirmSave();
+    }
+  }
+
+  if (draft === null) {
+    return loadError ? (
+      <p role="alert" className="text-[16px] font-light text-red-500">
+        * {loadError}
+      </p>
+    ) : (
+      <p role="status" className="text-[16px] font-light text-[#222222]">
+        Memuat lokasi...
+      </p>
+    );
+  }
+
+  const copy = dialog ? DIALOG_COPY[dialog.type] : DIALOG_COPY.save;
+
+  return (
+    <>
+      <div className="max-w-[640px] space-y-3">
         <div>
           <FieldLabel>Lokasi</FieldLabel>
-          <div className="flex items-start gap-[11px]">
-            <ValueBox className="flex-1">{location ? location.address : "Memuat..."}</ValueBox>
-            <EditLink href="/admin/informasi/edit/alamat/lokasi" label="Edit lokasi" />
-          </div>
+          <InlineEditField
+            value={draft.address}
+            onChange={(value) => {
+              change((d) => ({ ...d, address: value }));
+              clearError("address");
+            }}
+            ariaLabel="Lokasi"
+            editLabel="Ubah lokasi"
+            errorId="location-address-error"
+            maxLength={MAX_ADDRESS}
+            error={errors.address || undefined}
+          />
         </div>
 
         <div>
           <FieldLabel>Maps</FieldLabel>
-          <div className="flex items-start gap-[11px]">
-            <ValueBox className="flex-1 break-all">{location ? location.mapsUrl : "Memuat..."}</ValueBox>
-            <EditLink href="/admin/informasi/edit/maps/lokasi" label="Edit link maps" />
-          </div>
+          <InlineEditField
+            value={draft.mapsUrl}
+            onChange={(value) => {
+              change((d) => ({ ...d, mapsUrl: value }));
+              clearError("mapsUrl");
+            }}
+            ariaLabel="Link maps"
+            editLabel="Ubah link maps"
+            errorId="location-maps-error"
+            maxLength={MAX_URL}
+            inputMode="url"
+            error={errors.mapsUrl || undefined}
+          />
         </div>
       </div>
 
-      <ManagedList
-        load={nearbyPlaces.list}
-        remove={nearbyPlaces.remove}
-        // Popup wording is a draft: not in the design.
-        confirm={{
-          title: "Hapus Fasilitas Setempat?",
-          description:
-            "Anda yakin ingin menghapus data ini? Data yang dihapus tidak dapat ditampilkan kembali.",
-        }}
-        add={{ href: "/admin/informasi/tambah/setempat", label: "Tambah fasilitas setempat" }}
-        header={listHeader}
-        loadingText="Memuat fasilitas setempat..."
-        emptyText="Belum ada fasilitas setempat."
-        renderItem={(place, requestDelete) => (
-          <div className="flex flex-wrap items-end gap-x-[11px] gap-y-2 sm:flex-nowrap">
-            <div className="basis-full sm:flex-1 sm:basis-0">
-              <span className={miniLabel}>Fasilitas Setempat</span>
-              <ValueBox>{place.name}</ValueBox>
+      <div className="mt-6 max-w-[640px]">
+        {draft.places.length === 0 ? (
+          <p className="text-[16px] font-light text-[#222222]">
+            Belum ada fasilitas setempat. Klik tombol + untuk menambah.
+          </p>
+        ) : (
+          <>
+            {/* Column titles: always visible, they line up with the two boxes below. */}
+            <div aria-hidden="true" className="mb-0.5 flex items-end gap-2 sm:gap-[11px]">
+              <span className="min-w-0 flex-1 text-[14px] leading-6 font-medium text-[#4F7060] sm:text-[18px]">
+                Fasilitas Setempat
+              </span>
+              <span className="w-[88px] shrink-0 text-[14px] leading-6 font-medium text-[#4F7060] sm:w-[140px] sm:text-[18px]">
+                Jarak
+              </span>
+              <span className="w-[94px] shrink-0 sm:w-[97px]" />
             </div>
 
-            <div className="w-[120px] sm:w-[140px]">
-              <span className={miniLabel}>Jarak</span>
-              <ValueBox>{place.distance}</ValueBox>
-            </div>
-
-            <EditLink
-              href={`/admin/informasi/edit/setempat/${place.id}`}
-              label={`Edit ${place.name}`}
-            />
-            <DeleteButton onClick={requestDelete} label={`Hapus ${place.name}`} />
-          </div>
+            <ul className="space-y-2.5">
+              {draft.places.map((place) => (
+                <li key={place.id}>
+                  <PlaceRow
+                    place={place}
+                    nameError={errors[`${place.id}:name`] || undefined}
+                    distanceError={errors[`${place.id}:distance`] || undefined}
+                    onChange={(field, value) => handlePlaceChange(place.id, field, value)}
+                    onRemove={() => handleRemoveRequest(place)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
+      </div>
+
+      <div className="mt-10">
+        <button
+          type="button"
+          onClick={handleSaveClick}
+          disabled={!isDirty || isSaving}
+          className="h-9 min-w-[219px] rounded-full bg-[#4F7060] px-6 text-[18px] font-medium text-white transition hover:bg-[#405C4E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7060]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Simpan Perubahan
+        </button>
+
+        {feedback && (
+          <p
+            role={feedback.kind === "error" ? "alert" : "status"}
+            className={`mt-3 text-[16px] leading-6 font-light ${
+              feedback.kind === "error" ? "text-red-500" : "text-[#4F7060]"
+            }`}
+          >
+            {feedback.kind === "error" ? "* " : ""}
+            {feedback.text}
+          </p>
+        )}
+      </div>
+
+      <FloatingAddButton onClick={handleAdd} label="Tambah fasilitas setempat" />
+
+      <ConfirmDialog
+        open={dialog !== null}
+        title={copy.title}
+        description={copy.description}
+        confirmLabel={copy.confirmLabel}
+        isLoading={isSaving}
+        onClose={() => setDialog(null)}
+        onConfirm={handleConfirm}
       />
-    </div>
+    </>
   );
 }
