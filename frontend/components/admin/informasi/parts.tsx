@@ -13,7 +13,7 @@ const actionClass =
 export function EditLink({ href, label }: { href: string; label: string }) {
   return (
     <Link href={href} aria-label={label} title={label} className={actionClass}>
-      <Icon name="edit" className="size-5" />
+      <Icon name="edit" className="size-7" />
     </Link>
   );
 }
@@ -28,7 +28,7 @@ export function DeleteButton({ onClick, label }: { onClick: () => void; label: s
       aria-haspopup="dialog"
       className={actionClass}
     >
-      <Icon name="trash" className="size-5" />
+      <Icon name="trash" className="size-7" />
     </button>
   );
 }

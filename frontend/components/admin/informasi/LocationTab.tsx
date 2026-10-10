@@ -135,7 +135,7 @@ function PlaceRow({
           title="Ubah"
           className="flex size-[43px] shrink-0 items-center justify-center rounded-[6px] border border-forest text-forest transition hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
         >
-          <Icon name="edit" className="size-5" />
+          <Icon name="edit" className="size-7" />
         </button>
 
         <DeleteButton onClick={onRemove} label={`Hapus fasilitas setempat ${label}`} />
