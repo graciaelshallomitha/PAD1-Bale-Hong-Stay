@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import InlineEditField from "@/components/admin/informasi/InlineEditField";
-import { DeleteButton, FieldLabel } from "@/components/admin/informasi/parts";
+import { FieldLabel } from "@/components/admin/informasi/parts";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import { contacts } from "@/lib/admin/informasi";
 import type { Contact } from "@/lib/admin/informasi";
@@ -11,23 +11,7 @@ import { isHttpUrl } from "@/lib/admin/informasiForms";
 
 const MAX_URL_LENGTH = 300; // our assumption, not in the design
 
-type DialogState = { type: "delete"; id: string } | { type: "save" } | null;
 type Feedback = { kind: "success" | "error"; text: string } | null;
-
-// Wording is a draft: not in the design.
-const DIALOG_COPY = {
-  delete: {
-    title: "Hapus Kontak?",
-    description:
-      "Anda yakin ingin menghapus kontak ini? Kontak yang dihapus tidak dapat ditampilkan kembali.",
-    confirmLabel: "Hapus",
-  },
-  save: {
-    title: "Simpan Perubahan?",
-    description: "Anda yakin ingin menyimpan perubahan ini?",
-    confirmLabel: "Simpan",
-  },
-} as const;
 
 // Client-side validation is for UX only; Laravel must validate again.
 // Only http(s) links: these end up in href attributes on the public site.
@@ -46,12 +30,13 @@ function validate(list: Contact[]): Record<string, string> {
   return found;
 }
 
-// There is NO "+" button on this tab (design): the platforms are fixed.
+// The platforms are fixed: contacts can only be EDITED here
+// (no "+" button and no delete button, per the design).
 export default function ContactsTab() {
   const [items, setItems] = useState<Contact[] | null>(null); // working copy (null = loading)
   const [isDirty, setIsDirty] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [dialog, setDialog] = useState<DialogState>(null);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [loadError, setLoadError] = useState("");
@@ -100,7 +85,7 @@ export default function ContactsTab() {
       return;
     }
 
-    setDialog({ type: "save" });
+    setIsConfirmOpen(true);
   }
 
   async function confirmSave() {
@@ -119,21 +104,7 @@ export default function ContactsTab() {
       setFeedback({ kind: "error", text: "Gagal menyimpan perubahan. Silakan coba lagi." });
     } finally {
       setIsSaving(false);
-      setDialog(null);
-    }
-  }
-
-  function handleConfirm() {
-    if (!dialog) return;
-
-    if (dialog.type === "delete") {
-      // Removed from the working copy only; permanent after "Simpan Perubahan".
-      setItems((current) => current?.filter((c) => c.id !== dialog.id) ?? current);
-      setIsDirty(true);
-      setFeedback(null);
-      setDialog(null);
-    } else {
-      void confirmSave();
+      setIsConfirmOpen(false);
     }
   }
 
@@ -148,8 +119,6 @@ export default function ContactsTab() {
       </p>
     );
   }
-
-  const copy = dialog ? DIALOG_COPY[dialog.type] : DIALOG_COPY.save;
 
   return (
     <>
@@ -169,12 +138,6 @@ export default function ContactsTab() {
                 maxLength={MAX_URL_LENGTH}
                 inputMode="url"
                 error={errors[contact.id] || undefined}
-                trailing={
-                  <DeleteButton
-                    onClick={() => setDialog({ type: "delete", id: contact.id })}
-                    label={`Hapus kontak ${contact.name}`}
-                  />
-                }
               />
             </li>
           ))}
@@ -205,13 +168,13 @@ export default function ContactsTab() {
       </div>
 
       <ConfirmDialog
-        open={dialog !== null}
-        title={copy.title}
-        description={copy.description}
-        confirmLabel={copy.confirmLabel}
+        open={isConfirmOpen}
+        title="Simpan Perubahan?"
+        description="Anda yakin ingin menyimpan perubahan ini?"
+        confirmLabel="Simpan"
         isLoading={isSaving}
-        onClose={() => setDialog(null)}
-        onConfirm={handleConfirm}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={() => void confirmSave()}
       />
     </>
   );

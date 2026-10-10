@@ -68,7 +68,7 @@ export default function InlineEditField({
             title="Ubah"
             className="mr-1.5 flex size-[34px] shrink-0 items-center justify-center rounded-[4px] text-forest transition hover:bg-forest/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest"
           >
-            <Icon name="edit" className="size-5" />
+            <Icon name="edit" className="size-7" />
           </button>
         </div>
 
