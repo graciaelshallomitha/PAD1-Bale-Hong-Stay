@@ -22,6 +22,7 @@ export default function Navbar() {
     `font-body text-[15px] transition-colors hover:text-brand ${pathname === href ? "font-medium text-brand" : "text-brand/70"}`;
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur">
       {/* 3 kolom: logo kiri | link tengah | CTA kanan. Di mobile: kosong | logo tengah | ikon kanan */}
       <Container className="grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
@@ -35,10 +36,13 @@ export default function Navbar() {
         </nav>
 
         <div className="justify-self-end">
-          <Button href={ROUTES.booking} className="hidden lg:inline-flex">Booking</Button>
+          <div className="hidden lg:block">
+            <Button href={ROUTES.booking}>Booking</Button>
+          </div>
           <button onClick={() => setOpen(true)} aria-label="Buka menu" className="p-2 text-brand lg:hidden"><Menu size={26} /></button>
         </div>
       </Container>
+    </header>
 
       {/* Sidebar mobile, muncul dari kanan (sama seperti sidebar admin) */}
       <div className={`fixed inset-0 z-50 lg:hidden ${open ? "" : "pointer-events-none"}`}>
@@ -54,6 +58,6 @@ export default function Navbar() {
           <Button href={ROUTES.booking} variant="gold" onClick={() => setOpen(false)} className="mt-auto">Booking</Button>
         </aside>
       </div>
-    </header>
+    </>
   );
 } 
