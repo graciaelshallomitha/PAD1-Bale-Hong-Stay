@@ -1,5 +1,8 @@
 // ⚠️ DUMMY DATA. Nanti diganti fetch ke Laravel API (nama endpoint & field BELUM fix).
-export type Room = { slug: string; name: string; bedType: string; capacity: number; available: boolean; image: string };
+import type { RoomSummary } from "@/types/room";
+import { roomDetails, toSummary } from "@/lib/data/rooms";
+
+export type Room = RoomSummary; // alias: kode lama yang meng-import { Room } dari sini tetap jalan
 export type Facility = { name: string };
 export type Review = { id: number; name: string; rating: number; text: string; createdAt: string };
 
@@ -11,11 +14,8 @@ export const hero = {
   image: "/images/hero-balehong.jpg",
 };
 
-export const rooms: Room[] = [
-  { slug: "standard-room", name: "Standard Room", bedType: "Queen Bed", capacity: 2, available: true, image: "/images/room-1.jpg" },
-  { slug: "twin-room", name: "Twin Room", bedType: "Double Single Bed", capacity: 2, available: true, image: "/images/room-2.jpg" },
-  { slug: "single-room", name: "Single Room", bedType: "Single Bed", capacity: 1, available: false, image: "/images/room-3.jpg" },
-];
+// Diturunkan dari rooms.ts supaya data kamar hanya punya satu sumber
+export const rooms: Room[] = roomDetails.map(toSummary);
 
 export const facilities: Facility[] = [
   "AC", "Wifi", "Smart TV", "Water Heater", "Kamar Mandi Dalam", "Spring Bed & Selimut",
