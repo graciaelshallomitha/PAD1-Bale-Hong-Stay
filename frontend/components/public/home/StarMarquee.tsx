@@ -12,7 +12,7 @@ export default function StarMarquee() {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={copy}
-                src="/icons/publicpage/star-ornament.svg" 
+                src="/icons/publicpage/star-ornament.png"  
                 alt=""
                 className="h-auto w-auto max-w-none shrink-0"
               />
