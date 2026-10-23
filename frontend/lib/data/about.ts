@@ -7,7 +7,7 @@ export const aboutData = {
     titleLines: ["Bale Hong", "Stay & Kost Eksklusif"],
     description:
       "Kata “bale” merujuk pada tempat singgah dalam tradisi Jawa, sementara “hong” membawa suasana tenang dan teduh. Perpaduan keduanya menjadi dasar Bale Hong dalam menghadirkan hunian yang memadukan kehangatan nuansa Jawa dengan kenyamanan modern.",
-    image: "/images/about/bale-hong-front.jpg",
+    image: "/images/hero-balehong.jpg",  
     imageAlt: "Tampak depan Bale Hong Stay & Kost Eksklusif saat senja",
   },
   vision: {
@@ -21,21 +21,21 @@ export const aboutData = {
         id: "whatsapp",
         label: "0882236361771",
         href: "https://wa.me/62882236361771",
-        icon: "/icons/publicpage/whatsapp-green.png", // versi hijau
+        icon: "/icons/publicpage/whatsapp.png", // versi hijau
         alt: "WhatsApp",
       },
       {
         id: "instagram",
         label: "@balehong.stay",
         href: "https://www.instagram.com/balehong.stay",
-        icon: "/icons/publicpage/instagram-green.png",
+        icon: "/icons/publicpage/instagram.png",
         alt: "Instagram",
       },
       {
         id: "tiktok",
         label: "@balehong.stay",
         href: "https://www.tiktok.com/@balehong.stay",
-        icon: "/icons/publicpage/tiktok-green.png",
+        icon: "/icons/publicpage/tiktok.png",
         alt: "TikTok",
       },
     ],

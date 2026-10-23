@@ -5,6 +5,11 @@ import { roomDetails, toSummary } from "@/lib/data/rooms";
 export type Room = RoomSummary; // alias: kode lama yang meng-import { Room } dari sini tetap jalan
 export type Facility = { name: string };
 export type Review = { id: number; name: string; rating: number; text: string; createdAt: string };
+export type Faq = {
+  id: number;
+  question: string;
+  answer: string;
+};
 
 export const hero = {
   eyebrow: "Stay & Kost Eksklusif · Bantul, Yogyakarta",
@@ -36,3 +41,17 @@ export const contact = {
   tiktok: { label: "@balehong.stay", href: "https://tiktok.com/@balehong.stay" },
   whatsapp: { label: "0882236361771", href: "https://wa.me/62882236361771" },
 }; 
+
+// DUMMY: nanti diganti data dari Kelola FAQ (nama endpoint belum fix)
+export const faqs: Faq[] = [
+  {
+    id: 1,
+    question: "Frequently Asked Question - Question",
+    answer:
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus tincidunt egestas lorem, ac sodales nisl viverra vitae. Ut vitae nisi lectus. Praesent tristique convallis turpis in semper. In consectetur non mi in blandit.",
+  },
+  { id: 2, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
+  { id: 3, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
+  { id: 4, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
+  { id: 5, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
+];

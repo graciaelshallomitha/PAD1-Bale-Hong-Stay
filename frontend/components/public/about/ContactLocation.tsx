@@ -24,7 +24,21 @@ export default function ContactLocation() {
                   rel="noopener noreferrer"
                   className="group flex items-center gap-6"
                 >
-                  <Image src={item.icon} alt={item.alt} width={32} height={32} className="shrink-0" />
+                  <span
+                    role="img"
+                    aria-label={item.alt}
+                    className="inline-block size-8 shrink-0 bg-brand"
+                    style={{
+                      WebkitMaskImage: `url(${item.icon})`,
+                      maskImage: `url(${item.icon})`,
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                    }}
+                  />
                   <span className="text-[20px] font-medium tracking-[0.03em] text-brand transition-opacity group-hover:opacity-70 sm:text-[24px]">
                     {item.label}
                   </span>

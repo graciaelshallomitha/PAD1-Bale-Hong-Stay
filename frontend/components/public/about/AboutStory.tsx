@@ -20,7 +20,7 @@ export default function AboutStory() {
           </h1>
 
           {/* B1: Jost 20px light, line-height 30 */}
-          <p className="mt-6 max-w-[560px] text-[18px] font-light leading-[30px] text-foreground sm:text-[20px]">
+          <p className="mt-6 max-w-[560px] text-[18px] font-light leading-[30px] text-[#33463c] sm:text-[20px]"> 
             {description}
           </p>
         </div>

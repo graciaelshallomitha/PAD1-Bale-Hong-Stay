@@ -23,9 +23,9 @@ const INITIAL: FormState = { name: "", roomType: "", checkIn: "", checkOut: "", 
 
 // Satu sumber style untuk semua field: tinggi 43px, radius 6px, border tipis hijau.
 const fieldClass =
-  "block h-[43px] w-full rounded-[6px] border border-brand bg-white px-4 text-[18px] font-light text-foreground outline-none transition-shadow placeholder:text-foreground/50 focus:ring-2 focus:ring-brand/30";
+  "block h-[43px] w-full rounded-[6px] border border-brand bg-white px-4 text-[18px] font-light text-black outline-none transition-shadow placeholder:text-black/50 focus:ring-2 focus:ring-brand/30";
 
-const labelClass = "mb-2 block text-[18px] font-light text-foreground";
+const labelClass = "mb-2 block text-[18px] font-light text-black";
 
 // Menyembunyikan ikon kalender bawaan browser, tapi area kliknya dibuat menutupi
 // seluruh field sehingga klik di mana saja membuka date picker.
@@ -101,7 +101,7 @@ export default function BookingForm({ roomTypes }: Props) {
         Booking &amp; Pertanyaan
       </h1>
       {/* B5: Jost 18px light italic */}
-      <p className="mt-1 text-[18px] font-light italic leading-[30px] text-foreground">
+      <p className="mt-1 text-[18px] font-light italic leading-[30px] text-black"> 
         Lengkapi formulir untuk bertanya atau mengajukan reservasi melalui WhatsApp.
       </p>
 
@@ -131,12 +131,12 @@ export default function BookingForm({ roomTypes }: Props) {
               onChange={(e) => update("roomType", e.target.value)}
               aria-invalid={!!errors.roomType}
               className={`${fieldClass} cursor-pointer appearance-none pr-12 ${
-                values.roomType ? "" : "text-foreground/50"
+                values.roomType ? "text-black" : "text-black/50"
               }`}
             >
               <option value="" disabled>Pilih tipe kamar</option>
               {roomTypes.map((room) => (
-                <option key={room} value={room} className="text-foreground">
+                <option key={room} value={room} className="text-black"> 
                   {room}
                 </option>
               ))}
