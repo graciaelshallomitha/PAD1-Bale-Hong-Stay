@@ -1,12 +1,11 @@
 // app/(public)/rooms/[slug]/page.tsx
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Bed, User } from "lucide-react";
 import Container from "@/components/ui/Container";
 import BookingSection from "@/components/public/home/BookingSection";
 import StarMarquee from "@/components/public/home/StarMarquee";
 import RoomGallery from "@/components/public/rooms/RoomGallery";
-import RoomPriceCard from "@/components/public/rooms/RoomPriceCard";
+import RoomBookingCard from "@/components/public/rooms/RoomBookingCard";
 import FacilityGrid from "@/components/public/rooms/FacilityGrid";
 import RoomRules from "@/components/public/rooms/RoomRules";
 import RoomLocation from "@/components/public/rooms/RoomLocation";
@@ -40,9 +39,10 @@ export default async function RoomDetailPage({ params }: Props) {
   );
 
   return (
-    <main className="bg-cream [--section-gap:3rem] [--booking-pt:5rem] lg:[--section-gap:4rem]">
-      {/* --section-gap = SATU-SATUNYA pengatur jarak antar-section (gallery, fasilitas, peraturan, lokasi, star, booking).
-          --booking-pt = padding-atas milik BookingSection (buka BookingSection.tsx, lihat pt-/py-; 5rem = py-20) agar bisa diimbangi. */}
+    <main className="bg-cream [--section-gap:6rem] [--booking-pt:5rem] lg:[--section-gap:10rem]">
+      {/* --section-gap = SATU-SATUNYA pengatur jarak antar-section (diukur dari desain: ±17% lebar konten di desktop).
+          --booking-pt = padding-atas milik BookingSection (buka BookingSection.tsx, lihat pt-/py-; 5rem = py-20). */}
+
       {/* Breadcrumb: — Rooms / Twin Room — */}
       <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-4 py-6 text-gold-text">
         <span aria-hidden className="h-px w-10 bg-gold sm:w-16" />
@@ -54,47 +54,34 @@ export default async function RoomDetailPage({ params }: Props) {
 
       <RoomGallery images={room.images} roomName={room.name} />
 
-      {/* ===== WRAPPER: judul → fasilitas → peraturan → ruang kosong =====
-          SATU variabel --section-gap mengatur SEMUA jarak: gallery→judul, judul→Fasilitas Kamar,
-          Fasilitas Kamar→Fasilitas Bersama, Fasilitas Bersama→Peraturan. Ubah angkanya di sini saja.
-          Kartu harga (sticky) hanya bergerak di dalam wrapper ini → jangan beri overflow-hidden
-          di wrapper maupun leluhurnya (pakai overflow-x-clip jika perlu). */}
-      <div className="relative mt-[var(--section-gap)] flex flex-col gap-[var(--section-gap)]">
+      {/* ===== 2 KOLOM =====
+          Mobile: 1 kolom (kartu dulu, lalu fasilitas & peraturan).
+          Desktop: kiri = fasilitas + peraturan, kanan = kartu sticky.
+          Kartu sticky hanya bergerak di dalam grid ini, jadi otomatis berhenti di akhir Peraturan (atas Lokasi).
+          Syarat: kolom kartu harus lg:self-start, dan tidak ada overflow-hidden di grid maupun leluhurnya
+          (pakai overflow-x-clip jika perlu). */}
+      <div className="mt-[var(--section-gap)]">
         <Container>
-          {/* lg:min-h-28 = tinggi minimal blok judul agar kartu tidak menimpa "Fasilitas Kamar" saat di posisi awal */}
-          <div className="lg:min-h-28">
-            <h1 className="font-heading text-4xl italic text-brand">{room.name}</h1>
-            <div className="mt-6 flex flex-wrap gap-x-16 gap-y-3 text-forest">
-              <p className="flex items-center gap-4">
-                <Bed aria-hidden strokeWidth={1.25} className="size-7" />
-                {room.bedType}
-              </p>
-              <p className="flex items-center gap-4">
-                <User aria-hidden strokeWidth={1.25} className="size-7" />
-                Maks. {room.capacity} Orang
-              </p>
+          <div className="grid gap-y-[var(--section-gap)] lg:grid-cols-2 lg:gap-x-12 lg:gap-y-0">
+            {/* lg:top-28 = jarak kartu dari atas layar saat menempel (sesuaikan dengan tinggi navbar) */}
+            <div className="lg:col-start-2 lg:row-start-1 lg:sticky lg:top-28 lg:self-start">
+              <RoomBookingCard room={room} whatsappHref={whatsappHref} />
+            </div>
+
+            <div className="flex flex-col gap-[var(--section-gap)] lg:col-start-1 lg:row-start-1">
+              <FacilityGrid title="Fasilitas Kamar" items={room.facilities} />
+              <FacilityGrid title="Fasilitas Bersama" items={commonFacilities} />
+              <RoomRules rules={rules} />
             </div>
           </div>
         </Container>
-
-        {/* Mobile: biasa di alur halaman. Desktop: layer absolute setinggi wrapper = "arena" sticky.
-            lg:-top-6 → posisi awal kartu sedikit di atas judul (menimpa judul, sesuai desain).
-            JANGAN bungkus kartu dengan Container di sini: sticky kehilangan tinggi arenanya. */}
-        <div className="lg:pointer-events-none lg:absolute lg:inset-x-0 lg:-top-6 lg:bottom-0 lg:z-10">
-          <RoomPriceCard room={room} whatsappHref={whatsappHref} />
-        </div>
-
-        <FacilityGrid title="Fasilitas Kamar" items={room.facilities} />
-        <FacilityGrid title="Fasilitas Bersama" items={commonFacilities} />
-        <RoomRules rules={rules} />
-
-        {/* Ruang kosong tempat kartu "parkir" sebelum hilang (desktop saja). Sesuaikan tingginya dengan tinggi kartu. */}
-        <div aria-hidden className="hidden h-36 lg:block" />
       </div>
 
       {/* ===== BAWAH: Lokasi → star running → Booking. Semua jarak = --section-gap ===== */}
       <div className="mt-[var(--section-gap)]">
-        <RoomLocation location={location} />
+        <Container>
+          <RoomLocation location={location} />
+        </Container>
       </div>
 
       <div className="my-[var(--section-gap)] overflow-hidden">

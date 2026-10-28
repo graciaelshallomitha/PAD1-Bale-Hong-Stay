@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Bed, User } from "lucide-react"; // samakan Bed/User dengan icon di card Home
-import type { RoomSummary } from "@/types/room";
+import type { RoomSummary } from "@/lib/types/room";
 
 export default function RoomCard({ room }: { room: RoomSummary }) {
   return (

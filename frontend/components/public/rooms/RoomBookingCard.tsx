@@ -1,8 +1,12 @@
-// components/public/rooms/RoomPriceCard.tsx
+// components/public/rooms/RoomBookingCard.tsx
+// Menggantikan RoomPriceCard.tsx (hapus file lama). Isi kartu: nama kamar, tipe bed, kapasitas,
+// harga + tab periode, dan "Booking via" (Traveloka, Agoda, AirBnb, WhatsApp).
+// Posisi (kolom kanan + sticky) diatur oleh halaman, bukan oleh komponen ini.
 "use client"; // ada state untuk tab Harian/Mingguan/Bulanan
 import { useState } from "react";
 import Image from "next/image";
-import type { RoomDetail } from "@/types/room";
+import { Bed, User } from "lucide-react";
+import type { RoomDetail } from "@/lib/types/room";
 import { formatRupiah } from "@/lib/data/format";
 
 const PERIODS = [
@@ -22,30 +26,39 @@ const PLATFORMS = [
 type PlatformKey = (typeof PLATFORMS)[number]["key"];
 type Props = { room: RoomDetail; whatsappHref: string };
 
-export default function RoomPriceCard({ room, whatsappHref }: Props) {
+export default function RoomBookingCard({ room, whatsappHref }: Props) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["key"]>("daily");
   const current = PERIODS.find((p) => p.key === period)!;
 
   // Partial: tidak semua platform wajib punya link (admin boleh mengosongkan)
-  const hrefs: Partial<Record<PlatformKey, string>> = {
-    ...room.bookingLinks,
-    whatsapp: whatsappHref,
-  };
+  const hrefs: Partial<Record<PlatformKey, string>> = { ...room.bookingLinks, whatsapp: whatsappHref };
   const links = PLATFORMS.flatMap((p) => {
     const href = hrefs[p.key];
     return href ? [{ ...p, href }] : [];
   });
 
   return (
-    // JARAK VERTIKAL SERAGAM: semua jarak antar-elemen di dalam kartu memakai gap-3 (label→harga, harga→tab,
-    // tab→"Booking via", "Booking via"→tombol). Ubah gap-3 di tiga tempat jika ingin lebih renggang/rapat.
-    // Desktop: sticky + terpusat, menempel di lg:top-[50vh] (50% tinggi layar; naikkan angka = makin turun).
-    // Mobile: kartu biasa. mx-6 / sm:mx-8 → samakan dengan padding horizontal Container-mu.
-    <div className="mx-6 flex flex-col gap-3 rounded-2xl bg-cream py-4 sm:mx-8 lg:pointer-events-auto lg:sticky lg:top-[50vh] lg:mx-auto lg:grid lg:max-w-[900px] lg:grid-cols-[1fr_auto_1fr] lg:gap-8 lg:p-6 lg:shadow-[0_4px_24px_rgba(0,0,0,0.12)]">
+    // Desktop: kartu putih bergaris tipis + bayangan. Mobile: tanpa kotak (menyatu dengan halaman, sesuai desain mobile).
+    <div className="flex flex-col gap-6 lg:rounded-2xl lg:border lg:border-brand/10 lg:bg-white lg:p-10 lg:shadow-[0_4px_24px_rgba(0,0,0,0.08)]">
+      {/* 1) Identitas kamar */}
+      <div className="flex flex-col gap-4">
+        <h1 className="font-heading text-4xl italic text-brand">{room.name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-forest">
+          <p className="flex items-center gap-4">
+            <Bed aria-hidden strokeWidth={1.25} className="size-7" />
+            {room.bedType}
+          </p>
+          <p className="flex items-center gap-4">
+            <User aria-hidden strokeWidth={1.25} className="size-7" />
+            Maks. {room.capacity} Orang
+          </p>
+        </div>
+      </div>
+
+      {/* 2) Harga. Semua jarak di dalam blok ini seragam: gap-3 */}
       <div className="flex flex-col gap-3">
         <p className="text-xs text-gold-text">Harga Mulai Dari</p>
         <p className="flex items-baseline gap-2">
-          {/* leading-none: tinggi baris = tinggi huruf, supaya jarak label→harga terukur sama dengan jarak lainnya */}
           <span className="font-heading text-4xl italic leading-none text-brand">{formatRupiah(room.prices[period])}</span>
           <span className="text-sm text-brand/70">/ {current.unit}</span>
         </p>
@@ -56,8 +69,9 @@ export default function RoomPriceCard({ room, whatsappHref }: Props) {
               type="button"
               aria-pressed={p.key === period}
               onClick={() => setPeriod(p.key)}
-              className={`rounded-full border border-brand px-4 py-1.5 text-sm transition-colors ${
-                p.key === period ? "bg-brand text-white" : "text-brand hover:bg-brand/10"
+              // h-[38px] + pill + hover shadow = panduan tombol proyek
+              className={`h-[38px] rounded-full border border-brand px-5 text-sm transition-shadow hover:shadow-md ${
+                p.key === period ? "bg-brand text-white" : "text-brand"
               }`}
             >
               {p.label}
@@ -66,9 +80,8 @@ export default function RoomPriceCard({ room, whatsappHref }: Props) {
         </div>
       </div>
 
-      <div aria-hidden className="hidden w-px bg-brand/30 lg:block" />
-
-      <div className="flex flex-col gap-3">
+      {/* 3) Booking via. Hanya platform yang punya link yang tampil */}
+      <div className="flex flex-col gap-3 lg:border-t lg:border-brand/15 lg:pt-6">
         <p className="text-xs text-gold-text">Booking via</p>
         <div className="grid grid-cols-2 gap-3">
           {links.map((p) => (

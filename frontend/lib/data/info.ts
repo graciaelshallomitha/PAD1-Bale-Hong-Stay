@@ -1,6 +1,6 @@
 // lib/data/info.ts
 // ⚠️ DUMMY DATA dari Kelola Informasi (Fasilitas Umum, Peraturan Umum, Lokasi).
-import type { Location, Rule } from "@/types/room";
+import type { Location, Rule } from "@/lib/types/room";
 import { COMMON_FACILITIES } from "@/lib/data/facilities";
 import { buildMapEmbedUrl } from "@/lib/data/format";
 

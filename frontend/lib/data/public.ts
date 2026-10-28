@@ -30,7 +30,8 @@ export const facilities: Facility[] = [
 // ID video TikTok, urutan: terbaru -> terlama. Nanti dari backend (lihat catatan di bawah jawaban).
 export const tiktokVideoIds = ["7000000000000000001", "7000000000000000002", "7000000000000000003"];
 
-export const reviews: Review[] = [1, 2, 3].map((id) => ({
+// REVISI 2: jadi 6 review supaya carousel Home punya 6 kartu
+export const reviews: Review[] = [1, 2, 3, 4, 5, 6].map((id) => ({
   id, name: "Anonim", rating: 5, createdAt: `2026-01-0${id}`,
   text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus tincidunt egestas lorem, ac sodales nisl viverra vitae.",
 }));
@@ -40,7 +41,7 @@ export const contact = {
   instagram: { label: "@balehong.stay", href: "https://instagram.com/balehong.stay" },
   tiktok: { label: "@balehong.stay", href: "https://tiktok.com/@balehong.stay" },
   whatsapp: { label: "0882236361771", href: "https://wa.me/62882236361771" },
-}; 
+};
 
 // DUMMY: nanti diganti data dari Kelola FAQ (nama endpoint belum fix)
 export const faqs: Faq[] = [

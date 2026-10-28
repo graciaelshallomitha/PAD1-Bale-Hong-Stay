@@ -1,7 +1,7 @@
 // lib/data/rooms.ts
 // ⚠️ DUMMY DATA. Nanti diganti fetch ke Laravel API (endpoint & field BELUM fix).
 // PENTING: file ini TIDAK boleh meng-import "@/lib/data/public" (hindari circular import).
-import type { RoomDetail, RoomSummary } from "@/types/room";
+import type { RoomDetail, RoomSummary } from "@/lib/types/room";
 import { ROOM_FACILITIES } from "@/lib/data/facilities";
 
 const PHOTOS = ["/images/room-1.jpg", "/images/room-2.jpg", "/images/room-3.jpg"];
