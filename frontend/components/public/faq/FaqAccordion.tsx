@@ -33,7 +33,7 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
         const panelId = `${baseId}-panel-${item.id}`;
 
         return (
-          <div key={item.id} className="border-b border-foreground/80">
+          <div key={item.id} className="border-b border-forest/80">  
             <h3>
               <button
                 type="button"
@@ -43,12 +43,12 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
                 onClick={() => toggle(item.id)}
                 className="flex w-full items-center justify-between gap-4 py-6 text-left md:py-8"
               >
-                <span className="font-heading text-[22px] font-normal text-black md:text-[30px]"> 
+                <span className="font-heading text-[22px] font-normal text-forest md:text-[30px]"> 
                   {item.question}
                 </span>
                 <ChevronDown
                   strokeWidth={1.25}
-                  className={`h-7 w-7 shrink-0 text-black transition-transform duration-300 md:h-9 md:w-9 ${
+                  className={`h-7 w-7 shrink-0 text-forest transition-transform duration-300 md:h-9 md:w-9 ${
                     isOpen ? "rotate-180" : ""
                   }`}
                   aria-hidden="true"
@@ -66,7 +66,7 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
               }`}
             >
               <div className="min-h-0 overflow-hidden">
-                <p className="whitespace-pre-line pb-8 pr-10 font-body text-[16px] font-light leading-[30px] text-black md:pr-24 md:text-[20px]">
+                <p className="whitespace-pre-line pb-8 pr-10 font-body text-[16px] font-light leading-[30px] text-forest md:pr-24 md:text-[20px]">
                   {item.answer}
                 </p>
               </div>
