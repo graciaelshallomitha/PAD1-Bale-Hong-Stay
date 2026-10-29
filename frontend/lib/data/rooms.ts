@@ -36,7 +36,11 @@ export const roomDetails: RoomDetail[] = [
     images: gallery(1),
     prices: { daily: 275000, weekly: 1600000, monthly: 5500000 },
     facilities: [...ROOM_FACILITIES],
-    bookingLinks: {},
+    bookingLinks: {
+      traveloka: "https://www.traveloka.com/",
+      agoda: "https://www.agoda.com/",
+      airbnb: "https://www.airbnb.com/",
+    },
   },
   {
     slug: "single-room",
@@ -48,7 +52,11 @@ export const roomDetails: RoomDetail[] = [
     images: gallery(2),
     prices: { daily: 200000, weekly: 1200000, monthly: 4000000 },
     facilities: [...ROOM_FACILITIES],
-    bookingLinks: {},
+    bookingLinks: {
+      traveloka: "https://www.traveloka.com/",
+      agoda: "https://www.agoda.com/",
+      airbnb: "https://www.airbnb.com/",
+    }, 
   },
 ];
 
