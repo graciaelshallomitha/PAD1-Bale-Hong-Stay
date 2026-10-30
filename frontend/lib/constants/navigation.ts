@@ -11,5 +11,5 @@ export const NAV_LINKS = [
 export const ROUTES = {
   booking: "/booking",
   rooms: "/rooms",
-  addReview: "/review/tambah",
+  addReview: "/review/new",
 } as const; 
