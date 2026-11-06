@@ -22,7 +22,6 @@ const FACILITY_ICONS: Record<string, string> = {
   "Spring Bed": `${base}/bed.png`,
   "Toilet Duduk": `${base}/bath.png`,
 
-  // ── butuh file PNG baru: hapus // setelah file-nya ada di folder facilities/ ──
   "Token Listrik": `${base}/token-listrik.png`,
   "Jendela": `${base}/jendela.png`,
   "Kursi": `${base}/kursi.png`,

@@ -2,7 +2,7 @@
 import type { RoomSummary } from "@/types/room";
 import { roomDetails, toSummary } from "@/lib/data/rooms";
 
-export type Room = RoomSummary; // alias: kode lama yang meng-import { Room } dari sini tetap jalan
+export type Room = RoomSummary; 
 export type Facility = { name: string };
 export type Review = { id: number; name: string; rating: number; text: string; createdAt: string };
 export type Faq = {
