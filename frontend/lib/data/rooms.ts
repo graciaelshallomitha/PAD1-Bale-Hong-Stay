@@ -20,11 +20,7 @@ export const roomDetails: RoomDetail[] = [
     images: gallery(0),
     prices: { daily: 300000, weekly: 1800000, monthly: 6000000 },
     facilities: [...ROOM_FACILITIES],
-    bookingLinks: {
-      traveloka: "https://www.traveloka.com/",
-      agoda: "https://www.agoda.com/",
-      airbnb: "https://www.airbnb.com/",
-    },
+    bookingLinks: {}, // ⚠️ link belum ada. Isi nanti: { traveloka: "https://…", agoda: "https://…", tiketcom: "https://…" }
   },
   {
     slug: "twin-room",
@@ -36,11 +32,7 @@ export const roomDetails: RoomDetail[] = [
     images: gallery(1),
     prices: { daily: 275000, weekly: 1600000, monthly: 5500000 },
     facilities: [...ROOM_FACILITIES],
-    bookingLinks: {
-      traveloka: "https://www.traveloka.com/",
-      agoda: "https://www.agoda.com/",
-      airbnb: "https://www.airbnb.com/",
-    },
+    bookingLinks: {}, // ⚠️ link belum ada
   },
   {
     slug: "single-room",
@@ -52,11 +44,7 @@ export const roomDetails: RoomDetail[] = [
     images: gallery(2),
     prices: { daily: 200000, weekly: 1200000, monthly: 4000000 },
     facilities: [...ROOM_FACILITIES],
-    bookingLinks: {
-      traveloka: "https://www.traveloka.com/",
-      agoda: "https://www.agoda.com/",
-      airbnb: "https://www.airbnb.com/",
-    }, 
+    bookingLinks: {}, // ⚠️ link belum ada
   },
 ];
 
@@ -71,4 +59,4 @@ export async function getRooms(): Promise<RoomSummary[]> {
 
 export async function getRoomBySlug(slug: string): Promise<RoomDetail | null> {
   return roomDetails.find((r) => r.slug === slug) ?? null;
-} 
+}

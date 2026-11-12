@@ -11,8 +11,6 @@ import RoomRules from "@/components/public/rooms/RoomRules";
 import RoomLocation from "@/components/public/rooms/RoomLocation";
 import { getRoomBySlug } from "@/lib/data/rooms";
 import { getCommonFacilities, getLocation, getRules } from "@/lib/data/info";
-import { contact } from "@/lib/data/public";
-import { whatsappWithMessage } from "@/lib/data/format";
 
 // Next 15+: params berupa Promise. Next 14: ganti jadi { params: { slug: string } } dan hapus `await`
 type Props = { params: Promise<{ slug: string }> };
@@ -33,10 +31,6 @@ export default async function RoomDetailPage({ params }: Props) {
     getRules(),
     getLocation(),
   ]);
-  const whatsappHref = whatsappWithMessage(
-    contact.whatsapp.href,
-    `Halo Bale Hong, saya ingin menanyakan ketersediaan ${room.name}.`,
-  );
 
   return (
     <main className="bg-cream [--section-gap:6rem] [--booking-pt:5rem] lg:[--section-gap:10rem]">
@@ -65,7 +59,7 @@ export default async function RoomDetailPage({ params }: Props) {
           <div className="grid gap-y-[var(--section-gap)] lg:grid-cols-2 lg:gap-x-12 lg:gap-y-0">
             {/* lg:top-28 = jarak kartu dari atas layar saat menempel (sesuaikan dengan tinggi navbar) */}
             <div className="lg:col-start-2 lg:row-start-1 lg:sticky lg:top-28 lg:self-start">
-              <RoomBookingCard room={room} whatsappHref={whatsappHref} />
+              <RoomBookingCard room={room} />
             </div>
 
             <div className="flex flex-col gap-[var(--section-gap)] lg:col-start-1 lg:row-start-1">
@@ -94,4 +88,4 @@ export default async function RoomDetailPage({ params }: Props) {
       </div>
     </main>
   );
-} 
+}
