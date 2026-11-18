@@ -1,6 +1,6 @@
 import Link from "next/link";
 import FaqSection from "@/components/public/faq/FaqSection"; 
-import { faqs } from "@/lib/data/public";
+import { getPublicFaqs } from "@/lib/data/faq";
 
 // ASUMSI: sesuaikan dengan route form booking yang sudah kamu buat
 const BOOKING_FORM_HREF = "/booking";
@@ -10,7 +10,9 @@ export const metadata = {
   description: "Temukan jawaban atas pertanyaan yang sering ditanyakan tentang Bale Hong.",
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const faqs = await getPublicFaqs();
+
   return (
     <main className="bg-cream">
       {/* Header */}

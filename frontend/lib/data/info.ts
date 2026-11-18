@@ -3,6 +3,9 @@
 import type { Location, Rule } from "@/lib/types/room";
 import { COMMON_FACILITIES } from "@/lib/data/facilities";
 import { buildMapEmbedUrl } from "@/lib/data/format";
+import { apiFetch } from "@/lib/api/client";
+import type { ApiEnvelope, ProfilBrandDto, TempatTerdekatDto } from "@/lib/api/dto";
+import { getProfile } from "@/lib/api/profile";
 
 // Fasilitas Bersama = Fasilitas Umum dari admin
 export async function getCommonFacilities(): Promise<string[]> {
@@ -51,17 +54,56 @@ export async function getRules(): Promise<Rule[]> {
   ];
 }
 
-// Lokasi dari admin (Kelola Informasi → Lokasi). Dummy: peta dicari lewat nama + alamat.
-const MAP_QUERY = "Bale Hong Stay & Kost Eksklusif, Jl. Tegalsari Raya No.86, Sorowajan, Banguntapan, Bantul";
+// Lokasi dari admin (Kelola Informasi, Lokasi): terhubung ke Laravel.
+//   - tempat terdekat : GET /api/tempat-terdekat
+//   - peta            : dicari lewat nama brand + alamat dari GET /api/profil-brand
+// Bila API gagal atau alamat belum diisi, peta memakai alamat cadangan di bawah
+// dan daftar tempat terdekat kosong; kesalahannya dicatat di log server.
+const FALLBACK_MAP_QUERY = "Bale Hong Stay & Kost Eksklusif, Jl. Tegalsari Raya No.86, Sorowajan, Banguntapan, Bantul";
+
+// Peta dicari dari nama brand + alamat di profil brand. Kolom maps_url (link)
+// dipakai sebagai tautan "Buka Google Maps", bukan untuk peta yang di-embed.
+function mapQueryFrom(profile: ProfilBrandDto | null): string | null {
+  if (!profile?.alamat) return null;
+  return [profile.nama_brand, profile.alamat].filter(Boolean).join(", ");
+}
 
 export async function getLocation(): Promise<Location> {
-  return {
-    mapEmbedUrl: buildMapEmbedUrl(MAP_QUERY, 17),
-    nearby: [
-      { id: 1, name: "Malioboro", distance: "16 Menit" },
-      { id: 2, name: "Jogja Expo Center", distance: "8 Menit" },
-      { id: 3, name: "Alfamart", distance: "350 Meter" },
-      { id: 4, name: "Galaxy Water Park", distance: "550 Meter" },
-    ],
-  };
-} 
+  const [placesResult, profileResult] = await Promise.allSettled([
+    apiFetch<ApiEnvelope<TempatTerdekatDto[]>>("/tempat-terdekat"),
+    getProfile(),
+  ]);
+
+  if (placesResult.status === "rejected") console.error("[lokasi] gagal mengambil tempat terdekat:", placesResult.reason);
+  if (profileResult.status === "rejected") console.error("[lokasi] gagal mengambil profil brand:", profileResult.reason);
+
+  const profile = profileResult.status === "fulfilled" ? profileResult.value : null;
+  const query = mapQueryFrom(profile) ?? FALLBACK_MAP_QUERY;
+
+  const nearby =
+    placesResult.status === "fulfilled"
+      ? placesResult.value.data.map((dto) => ({ id: dto.id, name: dto.nama_tempat, distance: dto.jarak }))
+      : [];
+
+  return { mapEmbedUrl: buildMapEmbedUrl(query, 17), nearby };
+}
+
+export type MapInfo = {
+  embedUrl: string | null; // null = alamat belum diisi / API gagal: pemanggil memakai cadangan
+  mapsUrl: string | null; // link "Buka Google Maps" dari admin
+};
+
+/** Peta dan link maps untuk halaman About. */
+export async function getMapInfo(): Promise<MapInfo> {
+  try {
+    const profile = await getProfile();
+    const query = mapQueryFrom(profile);
+    return {
+      embedUrl: query ? buildMapEmbedUrl(query, 17) : null,
+      mapsUrl: profile?.maps_url || null,
+    };
+  } catch (error) {
+    console.error("[about] gagal mengambil profil brand:", error);
+    return { embedUrl: null, mapsUrl: null };
+  }
+}

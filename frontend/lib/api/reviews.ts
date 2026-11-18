@@ -1,38 +1,53 @@
-import { dummyReviews } from "@/lib/data/reviews";
-import type { NewReviewPayload, PaginatedReviews } from "@/lib/types/review";
+import { apiFetch } from "@/lib/api/client";
+import type { ApiEnvelope, UlasanDto } from "@/lib/api/dto";
+import type { NewReviewPayload, PaginatedReviews, Review } from "@/lib/types/review";
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+function toReview(dto: UlasanDto): Review {
+  return {
+    id: dto.id,
+    rating: dto.rating,
+    content: dto.teks,
+    name: dto.nama_pengunjung, // BE sudah mengisi "Anonim" bila tidak ada nama
+  };
+}
 
 /**
- * TODO(API): nama endpoint belum final.
- * Rencana: GET /api/reviews?page=1&per_page=6
- * Backend hanya mengembalikan review yang disetujui admin (is_visible = true),
- * diurutkan dari yang terbaru.
+ * GET /api/ulasan: BE mengembalikan SEMUA review berstatus publish, terbaru dulu,
+ * tanpa paginasi. Selama datanya kecil, halaman dibagi di sini. Bila BE kelak
+ * menyediakan ?page dan meta, cukup ganti isi fungsi ini; pemanggil tidak berubah.
  */
 export async function getApprovedReviews(
   page: number,
-  perPage = 6
+  perPage = 6,
 ): Promise<PaginatedReviews> {
-  await sleep(400); // simulasi jaringan, hapus saat pakai API asli
+  const response = await apiFetch<ApiEnvelope<UlasanDto[]>>("/ulasan");
+  const all = response.data.map(toReview);
 
-  const total = dummyReviews.length;
+  const total = all.length;
   const lastPage = Math.max(1, Math.ceil(total / perPage));
   const safePage = Math.min(Math.max(1, page), lastPage);
   const start = (safePage - 1) * perPage;
 
   return {
-    data: dummyReviews.slice(start, start + perPage),
+    data: all.slice(start, start + perPage),
     meta: { currentPage: safePage, lastPage, perPage, total },
   };
 }
 
 /**
- * TODO(API): nama endpoint belum final.
- * Rencana: POST /api/reviews dengan body NewReviewPayload.
- * Review baru berstatus pending sampai admin menyetujui.
+ * POST /api/ulasan. Review langsung tampil (BE tidak punya tahap moderasi);
+ * admin dapat mengarsipkannya. Nama kosong atau anonim: field nama tidak dikirim,
+ * BE mengisinya "Anonim".
  */
 export async function submitReview(payload: NewReviewPayload): Promise<void> {
-  await sleep(600);
-  console.log("DUMMY submit:", payload);
-  // Saat API asli: if (!res.ok) throw new Error(...)
-} 
+  const name = payload.isAnonymous ? "" : payload.name.trim();
+
+  await apiFetch<unknown>("/ulasan", {
+    method: "POST",
+    body: {
+      rating: payload.rating,
+      teks: payload.content.trim(),
+      ...(name ? { nama_pengunjung: name } : {}),
+    },
+  });
+}

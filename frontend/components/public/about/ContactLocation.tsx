@@ -1,9 +1,15 @@
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { aboutData } from "@/lib/data/about";
+import { getMapInfo } from "@/lib/data/info";
 
-export default function ContactLocation() {
-  const { title, items, mapsLink, mapsEmbed } = aboutData.contact;
+export default async function ContactLocation() {
+  const { title, items, mapsLink: fallbackMapsLink, mapsEmbed: fallbackMapsEmbed } = aboutData.contact;
+
+  // Peta dan link maps dari admin (Kelola Informasi, Lokasi); data statis sebagai cadangan.
+  const map = await getMapInfo();
+  const mapsEmbed = map.embedUrl ?? fallbackMapsEmbed;
+  const mapsLink = map.mapsUrl ?? fallbackMapsLink;
 
   return (
     <section className="bg-cream py-16 lg:py-24">

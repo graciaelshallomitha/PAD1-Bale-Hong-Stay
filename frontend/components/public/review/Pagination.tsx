@@ -2,6 +2,8 @@ type Props = {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  /** Label aksesibilitas untuk pembaca layar; berbeda tiap halaman yang memakainya. */
+  label?: string;
 };
 
 function getPageItems(page: number, total: number): (number | "...")[] {
@@ -21,11 +23,11 @@ const circle =
 const pill =
   "inline-flex h-10 items-center justify-center rounded-full border border-brand px-6 font-sans text-lg text-brand transition-colors hover:bg-brand hover:text-white";
 
-export default function Pagination({ page, totalPages, onPageChange }: Props) {
+export default function Pagination({ page, totalPages, onPageChange, label = "Paginasi ulasan" }: Props) {
   if (totalPages <= 1) return null;
 
   return (
-    <nav aria-label="Paginasi ulasan" className="flex flex-wrap items-center justify-center gap-3">
+    <nav aria-label={label} className="flex flex-wrap items-center justify-center gap-3">
       {page > 1 && (
         <button type="button" onClick={() => onPageChange(page - 1)} className={pill}>
           Previous

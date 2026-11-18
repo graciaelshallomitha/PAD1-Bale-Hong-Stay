@@ -5,11 +5,12 @@ import FacilitiesSection from "@/components/public/home/FacilitiesSection";
 import SocialMediaSection from "@/components/public/home/SocialMediaSection";
 import ReviewSection from "@/components/public/home/ReviewSection";
 import BookingSection from "@/components/public/home/BookingSection";
-import { facilities, hero, reviews, rooms, tiktokVideoIds } from "@/lib/data/public";
+import { facilities, hero, rooms, tiktokVideoIds } from "@/lib/data/public";
+import { getHomeReviews } from "@/lib/data/reviews";
 
-export default function HomePage() {
-  // Review: 3 TERLAMA (sesuai permintaan). Nanti urutan ini dikerjakan di API/query.
-  const oldestReviews = [...reviews].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, 3);
+export default async function HomePage() {
+  // Review dari API (aturan pemilihan 3 review ada di lib/data/reviews.ts).
+  const homeReviews = await getHomeReviews();
   return (
     <>
       <HeroSection data={hero} />
@@ -17,7 +18,7 @@ export default function HomePage() {
       <RoomsSection rooms={rooms.slice(0, 3)} />
       <FacilitiesSection items={facilities.slice(0, 12)} />
       <SocialMediaSection videoIds={tiktokVideoIds.slice(0, 3)} />
-      <ReviewSection reviews={oldestReviews} />
+      <ReviewSection reviews={homeReviews} />
       <BookingSection />
     </>
   );
