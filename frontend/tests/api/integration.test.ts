@@ -12,7 +12,7 @@ let nearby = [
   { id: 3, nama_tempat: "Galaxy", jarak: "550 Meter" },
 ];
 let nextId = 10;
-const rejectToken = false; 
+const rejectToken = false;
 
 const server = http.createServer((req, res) => {
   let raw = "";
@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
       { id: 3, nama_pengunjung: "Anonim", rating: 5, teks: "Bagus", status: "publish", created_at: "2026-11-10T08:00:00.000000Z", id_admin: null, deleted_at: null },
       { id: 2, nama_pengunjung: "Dewi", rating: 4, teks: "Oke", status: "arsip", created_at: "2026-11-09T08:00:00.000000Z" } ] });
     if (url === "/api/admin/ulasan/3/status") return send(200, { status: "success", data: {} });
-    if (url === "/api/ulasan" && req.method === "GET") return send(200, { status: "success", data: Array.from({ length: 8 }, (_, i) => ({ id: 8 - i, nama_pengunjung: i % 2 ? "Budi" : "Anonim", rating: 5, teks: `t${i}`, status: "publish", created_at: "x" })) });
+    if (url === "/api/ulasan" && req.method === "GET") return send(200, { status: "success", data: Array.from({ length: 8 }, (_, i) => ({ id: 8 - i, nama_pengunjung: i % 2 ? "Budi" : "Anonim", rating: 5, teks: `t${i}`, status: "publish", created_at: `2026-11-0${8 - i}T00:00:00Z` })) });
     if (url === "/api/ulasan" && req.method === "POST") {
       if (!body.teks) return send(422, { message: "The teks field is required.", errors: { teks: ["The teks field is required."] } });
       return send(201, { status: "success", data: {} });
@@ -136,6 +136,14 @@ async function main() {
   assert.deepEqual(await locationInfo.get(), { address: "Jl. Tegalsari", mapsUrl: "" });
   assert.deepEqual(await locationInfo.update({ mapsUrl: "https://maps.app/x" }), { address: "Jl. Tegalsari", mapsUrl: "https://maps.app/x" });
   assert.deepEqual(calls.at(-1)!.body, { maps_url: "https://maps.app/x" }); ok("lokasi: id profil diambil otomatis, hanya field yang berubah dikirim");
+
+  // 9b Home reviews + About map
+  const { getHomeReviews } = await import("@/lib/data/reviews");
+  const { getMapInfo } = await import("@/lib/data/info");
+  const home = await getHomeReviews();
+  assert.deepEqual(home.map((r) => r.id), [8, 7, 6]); assert.equal(home[0].text, "t0"); ok("Home: 3 review TERBARU, diurutkan baru -> lama, field sesuai tipe Review");
+  const mapInfo = await getMapInfo();
+  assert.ok(mapInfo.embedUrl?.includes(encodeURIComponent("Bale Hong, Jl. Tegalsari"))); assert.equal(mapInfo.mapsUrl, null); ok("About: peta dari nama brand + alamat; maps_url kosong -> null (pakai cadangan)");
 
   // 10 logout & 401 handling
   await logout(); assert.equal(store.get("bh_admin_token"), undefined); ok("logout menghapus token");
