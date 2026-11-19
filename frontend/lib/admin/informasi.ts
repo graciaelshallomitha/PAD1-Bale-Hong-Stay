@@ -1,18 +1,21 @@
 // ============================================================================
-// DUMMY DATA + FAKE API.
-// No Laravel API contract exists yet: field names, the way sections are
-// identified ("home" / "about") and every function here are placeholders.
-// When the contract is ready, only this file should change.
-//
-// STATUS INTEGRASI:
-//   - nearbyPlaces dan locationInfo  -> sudah terhubung ke Laravel (di bawah)
-//   - sections, rules, facilities, contacts -> masih DUMMY (menunggu keputusan BE)
+// Kelola Informasi, terhubung ke Laravel:
+//   Section dan Kontak   -> satu baris profil brand   (GET /api/profil-brand,
+//                           PUT /api/admin/profil-brand)
+//   Alamat dan link maps -> baris profil brand yang sama
+//   Fasilitas umum       -> /api/fasilitas (kategori "Umum") + /api/admin/fasilitas/bulk
+//   Peraturan            -> /api/peraturan + /api/admin/peraturan
+//   Tempat terdekat      -> /api/tempat-terdekat + /api/admin/tempat-terdekat
+// Komponen hanya memakai objek koleksi dan tipe di file ini.
 // ============================================================================
 
 import { apiFetch } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
-import type { ApiEnvelope, TempatTerdekatDto } from "@/lib/api/dto";
+import { GENERAL_FACILITY_CATEGORY } from "@/lib/api/dto";
+import type { ApiEnvelope, FasilitasDto, PeraturanDto, ProfilBrandDto, TempatTerdekatDto } from "@/lib/api/dto";
 import { getProfile, updateProfile } from "@/lib/api/profile";
+import type { ProfilePatch } from "@/lib/api/profile";
+import { extractWhatsAppNumber, whatsappUrl } from "@/lib/data/siteProfile";
 
 export type Section = { id: string; name: string; title: string; description: string };
 export type GeneralFacility = { id: string; name: string };
@@ -21,10 +24,7 @@ export type Rule = { id: string; title: string; description: string };
 export type NearbyPlace = { id: string; name: string; distance: string };
 export type LocationInfo = { address: string; mapsUrl: string };
 
-const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// Bentuk koleksi yang dipakai komponen. Implementasi dummy (createCollection)
-// dan implementasi API (mis. nearbyPlaces) sama-sama memenuhinya.
+// Bentuk koleksi yang dipakai komponen; setiap objek di bawah memenuhinya.
 export type Collection<T extends { id: string }> = {
   list(): Promise<T[]>;
   get(id: string): Promise<T | null>;
@@ -34,120 +34,214 @@ export type Collection<T extends { id: string }> = {
   saveAll(next: T[]): Promise<T[]>;
 };
 
-// A tiny in-memory "table" with the usual operations. One generic helper
-// instead of copy-pasting the same five functions four times.
-function createCollection<T extends { id: string }>(initial: T[], prefix: string): Collection<T> {
-  let items = initial;
+const unsupported = (message: string) => () => Promise.reject(new Error(message));
 
-  return {
-    async list(): Promise<T[]> {
-      await delay();
-      return items.map((item) => ({ ...item }));
-    },
+const isNumericId = (id: string) => /^\d+$/.test(id);
 
-    async get(id: string): Promise<T | null> {
-      await delay(200);
-      const found = items.find((item) => item.id === id);
-      return found ? { ...found } : null;
-    },
+// ---- Section: tiga bagian tetap di profil brand ----------------------------
+// Nama section tidak disimpan di BE (tetap), jadi hanya judul dan deskripsi yang bisa diubah.
+const SECTION_FIELDS = [
+  { id: "home", name: "Home", title: "hero_title", description: "hero_description" },
+  { id: "about", name: "About Bale Hong", title: "cerita_title", description: "cerita_description" },
+  { id: "vision", name: "Our Vision", title: "visi", description: "misi" }, // judul = visi, deskripsi = misi
+] as const;
 
-    async add(input: Omit<T, "id">): Promise<T> {
-      await delay();
-      // TODO(API): the server returns the real id.
-      const created = { ...input, id: `${prefix}-${crypto.randomUUID()}` } as unknown as T;
-      items = [...items, created];
-      return { ...created };
-    },
-
-    async update(id: string, input: Partial<Omit<T, "id">>): Promise<T> {
-      await delay();
-      const current = items.find((item) => item.id === id);
-      if (!current) throw new Error("Data tidak ditemukan.");
-
-      const updated: T = { ...current, ...input };
-      items = items.map((item) => (item.id === id ? updated : item));
-      return { ...updated };
-    },
-
-    async remove(id: string): Promise<void> {
-      await delay();
-      items = items.filter((item) => item.id !== id);
-    },
-
-    // Replaces the whole list in one go (used by pages that edit a list
-    // in place and save with ONE "Simpan Perubahan" button).
-    // TODO(API): probably several calls (create / update / delete) or one bulk endpoint.
-    async saveAll(next: T[]): Promise<T[]> {
-      await delay();
-      items = next.map((item) => ({ ...item }));
-      return items.map((item) => ({ ...item }));
-    },
-  };
+function toSections(profile: ProfilBrandDto | null): Section[] {
+  return SECTION_FIELDS.map((field) => ({
+    id: field.id,
+    name: field.name,
+    title: profile?.[field.title] ?? "",
+    description: profile?.[field.description] ?? "",
+  }));
 }
 
-export const sections = createCollection<Section>(
-  [
-    {
-      id: "home",
-      name: "Home",
-      title: "Selamat Datang di Bale Hong",
-      description: "Tempat tinggal dan menginap yang nyaman di tengah suasana yang tenang.",
-    },
-    {
-      id: "about",
-      name: "About Bale Hong",
-      title: "Stay & Kost Eksklusif",
-      description:
-        "Hadir di Bantul, Yogyakarta, Bale Hong menawarkan ruang yang nyaman untuk tinggal dan menginap dalam suasana yang tenang.",
-    },
-    {
-      // Placeholder: the real name / title of the third section was not given yet.
-      id: "section-3",
-      name: "Section 3",
-      title: "Judul Section 3",
-      description: "Deskripsi contoh untuk section ketiga. Ganti dengan isi yang sebenarnya.",
-    },
-  ],
-  "sec",
-);
+export const sections: Collection<Section> = {
+  async list() {
+    return toSections(await getProfile());
+  },
 
-export const rules = createCollection<Rule>(
-  [
-    {
-      id: "rule-1",
-      title: "Waktu Check-in dan Check-out",
-      description:
-        "Check-in mulai pukul 13.00 WIB dan check-out paling lambat pukul 12.00 WIB. Mohon menyesuaikan jadwal kedatangan dan kepulangan agar kamar siap untuk tamu berikutnya.",
-    },
-    {
-      id: "rule-2",
-      title: "Menjaga Kebersihan dan Fasilitas",
-      description: "Mohon menjaga kebersihan kamar dan area bersama serta merawat fasilitas yang disediakan.",
-    },
-    {
-      id: "rule-3",
-      title: "Menjaga Ketenangan",
-      description: "Mohon tidak membuat kebisingan pada malam hari agar tidak mengganggu kenyamanan tamu lain.",
-    },
-  ],
-  "rule",
-);
+  async get(id) {
+    return (await this.list()).find((section) => section.id === id) ?? null;
+  },
 
-export const facilities = createCollection<GeneralFacility>(
-  ["Mushola", "Parkiran Motor", "Parkiran Mobil", "Dapur Bersama", "Lobby", "Jemuran", "Wifi"].map(
-    (name, index) => ({ id: `fac-${index + 1}`, name }),
-  ),
-  "fac",
-);
+  add: unsupported("Section tidak dapat ditambahkan."),
+  remove: unsupported("Section tidak dapat dihapus."),
+  saveAll: unsupported("Section tidak dapat disimpan sekaligus."),
 
-export const contacts = createCollection<Contact>(
-  [
-    { id: "con-1", name: "WhatsApp", url: "https://wa.me/620000000000" },
-    { id: "con-2", name: "Instagram", url: "https://instagram.com/balehong" },
-    { id: "con-3", name: "TikTok", url: "https://tiktok.com/@balehong" },
-  ],
-  "con",
-);
+  async update(id, input) {
+    const field = SECTION_FIELDS.find((item) => item.id === id);
+    if (!field) throw new Error("Section tidak ditemukan.");
+
+    const patch: ProfilePatch = {};
+    if (input.title !== undefined) patch[field.title] = input.title;
+    if (input.description !== undefined) patch[field.description] = input.description;
+
+    const saved = await updateProfile(patch);
+    return toSections(saved).find((section) => section.id === id) as Section;
+  },
+};
+
+// ---- Kontak: tiga platform tetap di profil brand ---------------------------
+// WhatsApp disimpan BE sebagai nomor (kolom no_telp); admin mengedit sebagai tautan wa.me.
+function toContacts(profile: ProfilBrandDto | null): Contact[] {
+  return [
+    { id: "whatsapp", name: "WhatsApp", url: whatsappUrl(profile?.no_telp) },
+    { id: "instagram", name: "Instagram", url: profile?.instagram ?? "" },
+    { id: "tiktok", name: "TikTok", url: profile?.tiktok ?? "" },
+  ];
+}
+
+export const contacts: Collection<Contact> = {
+  async list() {
+    return toContacts(await getProfile());
+  },
+
+  async get(id) {
+    return (await this.list()).find((contact) => contact.id === id) ?? null;
+  },
+
+  add: unsupported("Kontak tidak dapat ditambahkan."),
+  remove: unsupported("Kontak tidak dapat dihapus."),
+
+  async saveAll(next) {
+    const urlOf = (id: string) => next.find((contact) => contact.id === id)?.url.trim();
+    const patch: ProfilePatch = {};
+
+    const whatsapp = urlOf("whatsapp");
+    if (whatsapp !== undefined) {
+      const number = extractWhatsAppNumber(whatsapp);
+      if (!number) throw new Error("Link WhatsApp harus berformat https://wa.me/62xxxxxxxxxx.");
+      patch.no_telp = number;
+    }
+
+    const instagram = urlOf("instagram");
+    if (instagram !== undefined) patch.instagram = instagram;
+
+    const tiktok = urlOf("tiktok");
+    if (tiktok !== undefined) patch.tiktok = tiktok;
+
+    return toContacts(await updateProfile(patch));
+  },
+
+  async update(id, input) {
+    const current = await this.list();
+    const saved = await this.saveAll(current.map((contact) => (contact.id === id ? { ...contact, ...input } : contact)));
+    return saved.find((contact) => contact.id === id) as Contact;
+  },
+};
+
+// ---- Fasilitas umum --------------------------------------------------------
+// /api/fasilitas berisi SEMUA fasilitas; yang kategori "Umum" tampil di tab ini
+// (kategori "Kamar" adalah fasilitas per kamar).
+const isGeneralFacility = (dto: FasilitasDto) =>
+  (dto.kategori ?? GENERAL_FACILITY_CATEGORY).trim().toLowerCase() === "umum";
+
+const toFacility = (dto: FasilitasDto): GeneralFacility => ({ id: String(dto.id), name: dto.nama_fasilitas });
+const facilityPath = (id: string) => `/admin/fasilitas/${encodeURIComponent(id)}`;
+
+export const facilities: Collection<GeneralFacility> = {
+  async list() {
+    const response = await apiFetch<ApiEnvelope<FasilitasDto[]>>("/fasilitas");
+    return response.data.filter(isGeneralFacility).map(toFacility);
+  },
+
+  async get(id) {
+    return (await this.list()).find((facility) => facility.id === id) ?? null;
+  },
+
+  async add(input) {
+    const response = await apiFetch<ApiEnvelope<FasilitasDto>>("/admin/fasilitas", {
+      method: "POST",
+      auth: true,
+      body: { nama_fasilitas: input.name, kategori: GENERAL_FACILITY_CATEGORY },
+    });
+    return toFacility(response.data);
+  },
+
+  async update(id, input) {
+    const response = await apiFetch<ApiEnvelope<FasilitasDto>>(facilityPath(id), {
+      method: "PUT",
+      auth: true,
+      body: input.name !== undefined ? { nama_fasilitas: input.name } : {},
+    });
+    return toFacility(response.data);
+  },
+
+  async remove(id) {
+    await apiFetch<unknown>(facilityPath(id), { method: "DELETE", auth: true });
+  },
+
+  // Satu permintaan: BE membuat yang baru, mengubah yang ada, dan menghapus fasilitas
+  // umum yang tidak ada di daftar. Catatan: BE TIDAK menghapus apa pun bila daftar
+  // kosong, jadi kasus itu ditangani di sini dengan menghapus satu per satu.
+  async saveAll(next) {
+    if (next.length === 0) {
+      for (const facility of await this.list()) await this.remove(facility.id);
+      return [];
+    }
+
+    const response = await apiFetch<ApiEnvelope<FasilitasDto[]>>("/admin/fasilitas/bulk", {
+      method: "POST",
+      auth: true,
+      body: {
+        facilities: next.map((facility) => ({
+          ...(isNumericId(facility.id) ? { id: Number(facility.id) } : {}), // id sementara dari form: buat baru
+          nama_fasilitas: facility.name,
+          kategori: GENERAL_FACILITY_CATEGORY,
+        })),
+      },
+    });
+    return response.data.map(toFacility);
+  },
+};
+
+// ---- Peraturan ---------------------------------------------------------------
+const toRule = (dto: PeraturanDto): Rule => ({ id: String(dto.id), title: dto.judul ?? "", description: dto.deskripsi });
+const rulePath = (id: string) => `/admin/peraturan/${encodeURIComponent(id)}`;
+
+export const rules: Collection<Rule> = {
+  async list() {
+    const response = await apiFetch<ApiEnvelope<PeraturanDto[]>>("/peraturan");
+    return response.data.map(toRule);
+  },
+
+  async get(id) {
+    try {
+      const response = await apiFetch<ApiEnvelope<PeraturanDto>>(rulePath(id), { auth: true });
+      return toRule(response.data);
+    } catch (error) {
+      if (isApiError(error) && error.status === 404) return null;
+      throw error;
+    }
+  },
+
+  async add(input) {
+    const response = await apiFetch<ApiEnvelope<PeraturanDto>>("/admin/peraturan", {
+      method: "POST",
+      auth: true,
+      body: { judul: input.title, deskripsi: input.description },
+    });
+    return toRule(response.data);
+  },
+
+  async update(id, input) {
+    const response = await apiFetch<ApiEnvelope<PeraturanDto>>(rulePath(id), {
+      method: "PUT",
+      auth: true,
+      body: {
+        ...(input.title !== undefined ? { judul: input.title } : {}),
+        ...(input.description !== undefined ? { deskripsi: input.description } : {}),
+      },
+    });
+    return toRule(response.data);
+  },
+
+  async remove(id) {
+    await apiFetch<unknown>(rulePath(id), { method: "DELETE", auth: true });
+  },
+
+  saveAll: unsupported("Peraturan tidak dapat disimpan sekaligus."),
+};
 
 // ---- Tempat terdekat: terhubung ke Laravel ---------------------------------
 //   GET    /api/tempat-terdekat             -> daftar (publik)

@@ -1,8 +1,9 @@
 import SectionEyebrow from "@/components/public/SectionEyebrow";
-import { aboutData } from "@/lib/data/about";
+import { getAboutData } from "@/lib/data/profile";
 
-export default function AboutVision() {
-  const { eyebrow, quote } = aboutData.vision;
+export default async function AboutVision() {
+  // Kutipan visi dari admin (Section Our Vision, judul = visi); data statis sebagai cadangan.
+  const { eyebrow, quote } = (await getAboutData()).vision;
 
   return (
     <section className="bg-brand py-20 text-center lg:py-32">

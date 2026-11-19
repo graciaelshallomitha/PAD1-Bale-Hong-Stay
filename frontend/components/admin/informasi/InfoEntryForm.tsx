@@ -75,6 +75,7 @@ export default function InfoEntryForm({ kind, id }: InfoEntryFormProps) {
     // Client-side validation is for UX only; Laravel must validate again.
     const found: Values = {};
     for (const field of def.fields) {
+      if (field.readOnly) continue;
       const value = trimmed[field.key];
       if (!value) found[field.key] = `${field.label} wajib diisi.`;
       else if (field.url && !isHttpUrl(value)) {
@@ -132,7 +133,7 @@ export default function InfoEntryForm({ kind, id }: InfoEntryFormProps) {
                 {def.fields.map((field) => {
                   const fieldId = `info-${field.key}`;
                   const error = errors[field.key];
-                  const className = `${fieldBase} ${
+                  const className = `${fieldBase} ${field.readOnly ? "cursor-not-allowed opacity-70" : ""} ${
                     error ? "border-red-500 focus:ring-red-500/20" : "border-forest focus:ring-forest/20"
                   }`;
 
@@ -141,6 +142,7 @@ export default function InfoEntryForm({ kind, id }: InfoEntryFormProps) {
                     name: field.key,
                     value: values[field.key] ?? "",
                     maxLength: field.maxLength,
+                    readOnly: field.readOnly,
                     "aria-invalid": Boolean(error),
                     "aria-describedby": error ? `${fieldId}-error` : undefined,
                   };

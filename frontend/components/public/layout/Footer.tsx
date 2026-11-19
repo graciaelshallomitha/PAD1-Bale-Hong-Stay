@@ -2,15 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
 import { NAV_LINKS, ROUTES } from "@/lib/constants/navigation"; 
-import { contact } from "@/lib/data/public";
+import { getContact } from "@/lib/data/profile";
 
-const socials = [
-  { ...contact.instagram, icon: "/icons/publicpage/instagram.png", alt: "Instagram", external: true },
-  { ...contact.tiktok, icon: "/icons/publicpage/tiktok.png", alt: "TikTok", external: true },
-  { label: contact.whatsapp.label, href: ROUTES.booking, icon: "/icons/publicpage/whatsapp.png", alt: "WhatsApp", external: false },
-];
+export default async function Footer() {
+  // Alamat dan media sosial dari admin (Kelola Informasi, Kontak & Lokasi); data statis sebagai cadangan.
+  const contact = await getContact();
 
-export default function Footer() {
+  const socials = [
+    { ...contact.instagram, icon: "/icons/publicpage/instagram.png", alt: "Instagram", external: true },
+    { ...contact.tiktok, icon: "/icons/publicpage/tiktok.png", alt: "TikTok", external: true },
+    { label: contact.whatsapp.label, href: ROUTES.booking, icon: "/icons/publicpage/whatsapp.png", alt: "WhatsApp", external: false },
+  ];
+
   return (
     <footer className="bg-forest pb-6 pt-12 text-white">
       <Container>

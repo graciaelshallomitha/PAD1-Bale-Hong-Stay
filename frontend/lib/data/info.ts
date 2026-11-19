@@ -1,57 +1,43 @@
 // lib/data/info.ts
-// ⚠️ DUMMY DATA dari Kelola Informasi (Fasilitas Umum, Peraturan Umum, Lokasi).
+// Data dari Kelola Informasi untuk halaman publik, terhubung ke Laravel:
+//   - fasilitas umum : GET /api/fasilitas (kategori "Umum")
+//   - peraturan      : GET /api/peraturan
+//   - lokasi         : lihat di bawah
+// Bila API gagal, halaman tetap tampil dengan daftar kosong dan kesalahannya
+// dicatat di log server (bukan merusak seluruh halaman).
 import type { Location, Rule } from "@/lib/types/room";
-import { COMMON_FACILITIES } from "@/lib/data/facilities";
 import { buildMapEmbedUrl } from "@/lib/data/format";
 import { apiFetch } from "@/lib/api/client";
-import type { ApiEnvelope, ProfilBrandDto, TempatTerdekatDto } from "@/lib/api/dto";
+import { GENERAL_FACILITY_CATEGORY } from "@/lib/api/dto";
+import type { ApiEnvelope, FasilitasDto, PeraturanDto, ProfilBrandDto, TempatTerdekatDto } from "@/lib/api/dto";
 import { getProfile } from "@/lib/api/profile";
 
 // Fasilitas Bersama = Fasilitas Umum dari admin
 export async function getCommonFacilities(): Promise<string[]> {
-  return COMMON_FACILITIES;
+  try {
+    const response = await apiFetch<ApiEnvelope<FasilitasDto[]>>("/fasilitas");
+    return response.data
+      .filter((item) => (item.kategori ?? GENERAL_FACILITY_CATEGORY).trim().toLowerCase() === "umum")
+      .map((item) => item.nama_fasilitas);
+  } catch (error) {
+    console.error("[fasilitas] gagal mengambil fasilitas umum dari API:", error);
+    return [];
+  }
 }
 
-// Peraturan Umum dari admin (6 peraturan di prototipe)
+// Peraturan Umum dari admin
 export async function getRules(): Promise<Rule[]> {
-  return [
-    {
-      id: 1,
-      title: "Jam Check-In dan Check-Out Tamu Harian",
-      description:
-        "Check-in mulai pukul 13.00 WIB dan check-out paling lambat pukul 12.00 WIB. Mohon menyesuaikan jadwal kedatangan dan kepulangan agar kamar siap untuk tamu berikutnya.",
-    },
-    {
-      id: 2,
-      title: "Kebersihan Kamar Penghuni Bulanan",
-      description:
-        "Bagi penghuni bulanan, kamar dibersihkan oleh pengelola satu kali setiap minggu. Sprei dan selimut diganti setiap dua minggu sekali.",
-    },
-    {
-      id: 3,
-      title: "Menjaga Kebersihan dan Fasilitas",
-      description:
-        "Penghuni wajib menjaga kebersihan, kerapian, dan kondisi seluruh fasilitas Bale Hong. Dilarang merusak, mencoret, mengotori, atau menggunakan fasilitas secara tidak semestinya.",
-    },
-    {
-      id: 4,
-      title: "Ketentuan Menerima Tamu",
-      description:
-        "Tamu wajib mematuhi ketentuan kunjungan yang berlaku. Penghuni tidak diperkenankan membawa atau menerima tamu lawan jenis yang bukan mahram di dalam kamar maupun area privat hunian.",
-    },
-    {
-      id: 5,
-      title: "Larangan Membawa Barang dan Melakukan Aktivitas Terlarang",
-      description:
-        "Penghuni dan tamu dilarang membawa, menyimpan, menggunakan, atau mengedarkan minuman beralkohol, narkotika, psikotropika, senjata tajam, senjata api, bahan berbahaya, maupun barang ilegal lainnya.",
-    },
-    {
-      id: 6,
-      title: "Larangan Membawa Hewan Peliharaan",
-      description:
-        "Penghuni tidak diperkenankan membawa, memelihara, atau menitipkan hewan peliharaan di area Bale Hong.",
-    },
-  ];
+  try {
+    const response = await apiFetch<ApiEnvelope<PeraturanDto[]>>("/peraturan");
+    return response.data.map((item) => ({
+      id: item.id,
+      title: item.judul ?? "",
+      description: item.deskripsi,
+    }));
+  } catch (error) {
+    console.error("[peraturan] gagal mengambil peraturan dari API:", error);
+    return [];
+  }
 }
 
 // Lokasi dari admin (Kelola Informasi, Lokasi): terhubung ke Laravel.

@@ -5,6 +5,8 @@ import { CalendarDays, ChevronDown } from "lucide-react";
 import { BOOKING_WHATSAPP_NUMBER } from "@/lib/data/about";
 
 type Props = {
+  /** Nomor WhatsApp tujuan (format 62xxx). Default: nomor statis cadangan. */
+  whatsappNumber?: string;
   /** Nama tipe kamar. Nanti ambil dari Kelola Rooms, jangan di-hardcode. */
   roomTypes: string[];
 };
@@ -72,7 +74,7 @@ function buildMessage(v: FormState) {
   return lines.join("\n");
 }
 
-export default function BookingForm({ roomTypes }: Props) {
+export default function BookingForm({ roomTypes, whatsappNumber = BOOKING_WHATSAPP_NUMBER }: Props) {
   const [values, setValues] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<Errors>({});
 
@@ -87,7 +89,7 @@ export default function BookingForm({ roomTypes }: Props) {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    const url = `https://wa.me/${BOOKING_WHATSAPP_NUMBER}?text=${encodeURIComponent(buildMessage(values))}`;
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(buildMessage(values))}`;
     window.open(url, "_blank", "noopener,noreferrer");
   }
 

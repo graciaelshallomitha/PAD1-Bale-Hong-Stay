@@ -45,5 +45,21 @@ export type ProfilBrandDto = {
   misi: string | null;
 };
 
+export type FasilitasDto = {
+  id: number;
+  nama_fasilitas: string;
+  slug: string | null;
+  kategori: string | null; // "Umum" (fasilitas umum) atau "Kamar" (fasilitas per kamar)
+};
+
+export type PeraturanDto = {
+  id: number;
+  judul: string | null;
+  deskripsi: string;
+};
+
+// Nilai kolom kategori untuk fasilitas umum (default BE bila kategori tidak dikirim).
+export const GENERAL_FACILITY_CATEGORY = "Umum";
+
 // Nama yang disimpan BE untuk review tanpa nama.
 export const ANONYMOUS_NAME = "Anonim";
