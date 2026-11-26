@@ -211,8 +211,11 @@ export default function FacilitiesTab() {
       setItems(saved);
       setIsDirty(false);
       setFeedback({ kind: "success", text: "Perubahan berhasil disimpan." });
-    } catch {
-      setFeedback({ kind: "error", text: "Gagal menyimpan perubahan. Silakan coba lagi." });
+    } catch (error) {
+      setFeedback({
+        kind: "error",
+        text: error instanceof Error && error.message ? error.message : "Gagal menyimpan perubahan. Silakan coba lagi.",
+      });
     } finally {
       setIsSaving(false);
       setDialog(null);

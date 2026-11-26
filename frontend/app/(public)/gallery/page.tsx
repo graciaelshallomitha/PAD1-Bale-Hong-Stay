@@ -1,9 +1,11 @@
 import GalleryBrowser from "@/components/public/gallery/GalleryBrowser";
-import { galleryImages } from "@/lib/data/gallery";
+import { getGalleryImages } from "@/lib/data/gallery";
 
 export const metadata = { title: "Gallery | Bale Hong" };
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const images = await getGalleryImages();
+
   return (
     <section className="bg-cream">
       <div className="mx-auto w-full max-w-[1140px] px-6 pb-[90px] pt-10 sm:px-8 lg:pt-[50px]">
@@ -18,7 +20,7 @@ export default function GalleryPage() {
           </p>
         </header>
 
-        <GalleryBrowser images={galleryImages} />
+        <GalleryBrowser images={images} />
       </div>
     </section>
   );

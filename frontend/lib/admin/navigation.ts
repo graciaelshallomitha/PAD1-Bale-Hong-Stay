@@ -12,6 +12,7 @@ export type AdminNavItem = {
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { label: "Dashboard", href: "/admin/dashboard", icon: "dashboard" },
   { label: "Kelola Review", href: "/admin/review", icon: "review" },
+  { label: "Kelola Konten", href: "/admin/konten", icon: "konten" },
   { label: "Kelola Rooms", href: "/admin/rooms", icon: "rooms" },
   { label: "Kelola Gallery", href: "/admin/gallery", icon: "gallery" },
   { label: "Kelola FAQ", href: "/admin/faq", icon: "faq" },

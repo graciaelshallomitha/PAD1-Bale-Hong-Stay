@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { MapPin } from "lucide-react";
-import { aboutData } from "@/lib/data/about";
+import { getAboutData } from "@/lib/data/profile";
 import { getMapInfo } from "@/lib/data/info";
 
 export default async function ContactLocation() {
-  const { title, items, mapsLink: fallbackMapsLink, mapsEmbed: fallbackMapsEmbed } = aboutData.contact;
+  // Kontak dari admin (Kelola Informasi, Kontak); data statis sebagai cadangan.
+  const { title, items, mapsLink: fallbackMapsLink, mapsEmbed: fallbackMapsEmbed } = (await getAboutData()).contact;
 
   // Peta dan link maps dari admin (Kelola Informasi, Lokasi); data statis sebagai cadangan.
   const map = await getMapInfo();

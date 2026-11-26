@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
 import Icon from "@/components/admin/ui/Icon";
+import { isApiError } from "@/lib/api/errors";
 import {
   GALLERY_CATEGORIES,
   addGalleryImage,
@@ -60,7 +61,7 @@ export default function GalleryImageForm(props: GalleryImageFormProps) {
           return;
         }
         setExisting(found);
-        setCategory(found.category);
+        setCategory(found.category ?? ""); // null = kategori di BE tidak dikenal: admin memilih ulang
         setLoadState("ready");
       })
       .catch(() => {
@@ -126,8 +127,9 @@ export default function GalleryImageForm(props: GalleryImageFormProps) {
       }
 
       router.push("/admin/gallery");
-    } catch {
-      setSubmitError("Gagal menyimpan gambar. Silakan coba lagi.");
+    } catch (error) {
+      // Pesan dari server (mis. "ukuran gambar maksimal 10 MB") lebih berguna daripada pesan umum.
+      setSubmitError(isApiError(error) ? error.message : "Gagal menyimpan gambar. Silakan coba lagi.");
       setIsSubmitting(false);
     }
   }

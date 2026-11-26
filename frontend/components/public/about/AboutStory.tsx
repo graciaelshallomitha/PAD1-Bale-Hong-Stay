@@ -1,9 +1,10 @@
 import Image from "next/image";
 import SectionEyebrow from "@/components/public/SectionEyebrow";
-import { aboutData } from "@/lib/data/about";
+import { getAboutData } from "@/lib/data/profile";
 
-export default function AboutStory() {
-  const { eyebrow, titleLines, description, image, imageAlt } = aboutData.story;
+export default async function AboutStory() {
+  // Judul dan cerita dari admin (Kelola Informasi, Section About); data statis sebagai cadangan.
+  const { eyebrow, titleLines, description, image, imageAlt } = (await getAboutData()).story;
 
   return (
     <section className="bg-cream py-16 lg:py-24">

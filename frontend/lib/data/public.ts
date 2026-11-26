@@ -1,6 +1,5 @@
-// ⚠️ DUMMY DATA. Nanti diganti fetch ke Laravel API (nama endpoint & field BELUM fix).
-import type { RoomSummary } from "@/types/room";
-import { roomDetails, toSummary } from "@/lib/data/rooms";
+// Sebagian masih DUMMY (facilities, faqs). Kamar kini dari lib/data/rooms.ts, review dari lib/data/reviews.ts.
+import type { RoomSummary } from "@/lib/types/room";
 
 export type Room = RoomSummary; 
 export type Facility = { name: string };
@@ -19,16 +18,10 @@ export const hero = {
   image: "/images/hero-balehong.jpg",
 };
 
-// Diturunkan dari rooms.ts supaya data kamar hanya punya satu sumber
-export const rooms: Room[] = roomDetails.map(toSummary);
-
 export const facilities: Facility[] = [
   "AC", "Wifi", "Smart TV", "Water Heater", "Kamar Mandi Dalam", "Spring Bed & Selimut",
   "Meja", "Lemari", "Parkir Indoor", "CCTV", "Co-Working Space", "Mushola",
 ].map((name) => ({ name }));
-
-// ID video TikTok, urutan: terbaru -> terlama. Nanti dari backend (lihat catatan di bawah jawaban).
-export const tiktokVideoIds = ["7000000000000000001", "7000000000000000002", "7000000000000000003"];
 
 // REVISI 2: jadi 6 review supaya carousel Home punya 6 kartu
 export const reviews: Review[] = [1, 2, 3, 4, 5, 6].map((id) => ({

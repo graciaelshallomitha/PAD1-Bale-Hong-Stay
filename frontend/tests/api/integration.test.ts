@@ -58,7 +58,7 @@ const server = http.createServer((req, res) => {
       if (req.method === "PUT") { nearby = nearby.map((r) => r.id === id ? { ...r, ...body } : r); return send(200, { status: "success", data: nearby.find((r) => r.id === id) }); }
     }
     if (url === "/api/profil-brand") return send(200, { status: "success", data: { id: 1, nama_brand: "Bale Hong", no_telp: "62", alamat: "Jl. Tegalsari", maps_url: null, instagram: null, tiktok: null, hero_title: null, hero_description: null, cerita_title: null, cerita_description: null, visi: null, misi: null } });
-    if (url === "/api/admin/profil-brand/1" && req.method === "PUT") return send(200, { status: "success", data: { id: 1, nama_brand: "Bale Hong", no_telp: "62", alamat: body.alamat ?? "Jl. Tegalsari", maps_url: body.maps_url ?? null } });
+    if (url === "/api/admin/profil-brand" && req.method === "PUT") return send(200, { status: "success", data: { id: 1, nama_brand: "Bale Hong", no_telp: "62", alamat: body.alamat ?? "Jl. Tegalsari", maps_url: body.maps_url ?? null } });
     send(404, { message: "not found" });
   });
 });
@@ -135,7 +135,7 @@ async function main() {
   // 9 location
   assert.deepEqual(await locationInfo.get(), { address: "Jl. Tegalsari", mapsUrl: "" });
   assert.deepEqual(await locationInfo.update({ mapsUrl: "https://maps.app/x" }), { address: "Jl. Tegalsari", mapsUrl: "https://maps.app/x" });
-  assert.deepEqual(calls.at(-1)!.body, { maps_url: "https://maps.app/x" }); ok("lokasi: id profil diambil otomatis, hanya field yang berubah dikirim");
+  assert.deepEqual(calls.at(-1)!.body, { maps_url: "https://maps.app/x" }); ok("lokasi: PUT /admin/profil-brand tanpa id, hanya field yang berubah dikirim");
 
   // 9b Home reviews + About map
   const { getHomeReviews } = await import("@/lib/data/reviews");

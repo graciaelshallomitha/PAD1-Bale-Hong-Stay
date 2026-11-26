@@ -13,6 +13,7 @@ export type FieldDef = {
   maxLength: number;
   multiline?: boolean;
   url?: boolean; // must be a http(s) link
+  readOnly?: boolean; // ditampilkan tetapi tidak bisa diubah (BE tidak menyimpannya)
 };
 
 export type FormDef = {
@@ -42,7 +43,8 @@ export const ENTRY_FORMS = {
     titleEdit: "Edit Section",
     tab: "section",
     fields: [
-      { key: "name", label: "Nama Section", maxLength: 100 },
+      // Nama section tetap di BE (Home / About / Our Vision): hanya tampil, tidak bisa diubah.
+      { key: "name", label: "Nama Section", maxLength: 100, readOnly: true },
       { key: "title", label: "Judul", maxLength: 150 },
       { key: "description", label: "Deskripsi", maxLength: 1000, multiline: true },
     ],
@@ -51,7 +53,7 @@ export const ENTRY_FORMS = {
       return found && { name: found.name, title: found.title, description: found.description };
     },
     update: async (id, v) => {
-      await sections.update(id, { name: v.name, title: v.title, description: v.description });
+      await sections.update(id, { title: v.title, description: v.description });
     },
   },
 

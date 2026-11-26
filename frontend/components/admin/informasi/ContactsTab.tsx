@@ -8,6 +8,7 @@ import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import { contacts } from "@/lib/admin/informasi";
 import type { Contact } from "@/lib/admin/informasi";
 import { isHttpUrl } from "@/lib/admin/informasiForms";
+import { extractWhatsAppNumber } from "@/lib/data/siteProfile";
 
 const MAX_URL_LENGTH = 300; // our assumption, not in the design
 
@@ -24,6 +25,9 @@ function validate(list: Contact[]): Record<string, string> {
     if (!url) found[contact.id] = `Link ${contact.name} wajib diisi.`;
     else if (!isHttpUrl(url)) {
       found[contact.id] = "Link harus diawali http:// atau https://.";
+    } else if (contact.id === "whatsapp" && !extractWhatsAppNumber(url)) {
+      // BE menyimpan nomor, bukan tautan: nomor diambil dari link wa.me.
+      found[contact.id] = "Link WhatsApp harus berformat https://wa.me/62xxxxxxxxxx.";
     }
   }
 
@@ -100,8 +104,11 @@ export default function ContactsTab() {
       setItems(saved);
       setIsDirty(false);
       setFeedback({ kind: "success", text: "Perubahan berhasil disimpan." });
-    } catch {
-      setFeedback({ kind: "error", text: "Gagal menyimpan perubahan. Silakan coba lagi." });
+    } catch (error) {
+      setFeedback({
+        kind: "error",
+        text: error instanceof Error && error.message ? error.message : "Gagal menyimpan perubahan. Silakan coba lagi.",
+      });
     } finally {
       setIsSaving(false);
       setIsConfirmOpen(false);
