@@ -58,6 +58,45 @@ export function handleFromUrl(link: string): string {
   }
 }
 
+/**
+ * Username TikTok dari tautan profil: https://www.tiktok.com/@balehong.stay -> "balehong.stay".
+ * null bila bukan tautan profil TikTok (mis. tautan pendek vm.tiktok.com, atau teks bebas).
+ * Username dicek ketat karena nilainya dipakai membangun elemen embed: hanya huruf, angka,
+ * titik, dan garis bawah (aturan username TikTok) yang lolos.
+ */
+export function tiktokHandle(link: string | null | undefined): string | null {
+  try {
+    const url = new URL((link ?? "").trim());
+    const host = url.hostname.replace(/^www\./, "");
+    if (host !== "tiktok.com") return null;
+    const segment = url.pathname.split("/").find((part) => part.startsWith("@"));
+    const name = segment?.slice(1) ?? "";
+    return /^[A-Za-z0-9._]{2,24}$/.test(name) ? name : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * ID video dari tautan video TikTok lengkap:
+ *   https://www.tiktok.com/@akun/video/7123456789012345678  ->  "7123456789012345678"
+ * null bila bukan tautan video TikTok. Tautan pendek (vm.tiktok.com/xxxx) memang tidak berisi
+ * ID: ID-nya baru diketahui setelah tautan dibuka dan dialihkan, sesuatu yang tidak bisa
+ * dilakukan di sini. Admin diminta menyalin tautan lengkap dari bilah alamat browser.
+ * ID dicek ketat (hanya angka) karena nilainya dipakai menyusun src iframe.
+ */
+export function tiktokVideoId(link: string | null | undefined): string | null {
+  try {
+    const url = new URL((link ?? "").trim());
+    const host = url.hostname.replace(/^www\./, "");
+    if (host !== "tiktok.com" && !host.endsWith(".tiktok.com")) return null;
+    const match = url.pathname.match(/\/video\/(\d{15,25})(?:\/|$)/);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 const filled = (value: string | null | undefined) => (value ?? "").trim();
 
 // ---- Home ---------------------------------------------------------------

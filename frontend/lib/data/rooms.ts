@@ -1,62 +1,89 @@
 // lib/data/rooms.ts
-// ⚠️ DUMMY DATA. Nanti diganti fetch ke Laravel API (endpoint & field BELUM fix).
+// Data kamar untuk halaman publik, dari Laravel:
+//   GET /api/kamar              -> daftar (Home dan /rooms)
+//   GET /api/kamar/slug/{slug}  -> detail (/rooms/[slug])
 // PENTING: file ini TIDAK boleh meng-import "@/lib/data/public" (hindari circular import).
+import { apiFetch } from "@/lib/api/client";
+import { resolveAssetUrl, safeHttpUrl } from "@/lib/api/assets";
+import { isApiError } from "@/lib/api/errors";
+import type { ApiEnvelope, KamarDto } from "@/lib/api/dto";
 import type { RoomDetail, RoomSummary } from "@/lib/types/room";
-import { ROOM_FACILITIES } from "@/lib/data/facilities";
 
-const PHOTOS = ["/images/room-1.jpg", "/images/room-2.jpg", "/images/room-3.jpg"];
-// 5 foto dummy dimulai dari foto ke-"first" (diputar) supaya tiap kamar tampak berbeda
-const gallery = (first: number) =>
-  Array.from({ length: 5 }, (_, i) => PHOTOS[(first + i) % PHOTOS.length]);
+// Dipakai bila kamar belum punya gambar sama sekali, supaya kartu tidak rusak.
+const FALLBACK_IMAGE = "/images/room-1.jpg";
 
-export const roomDetails: RoomDetail[] = [
-  {
-    slug: "standard-room",
-    name: "Standard Room",
-    bedType: "Queen Bed",
-    capacity: 2,
-    available: true,
-    image: "/images/room-1.jpg",
-    images: gallery(0),
-    prices: { daily: 300000, weekly: 1800000, monthly: 6000000 },
-    facilities: [...ROOM_FACILITIES],
-    bookingLinks: {}, // ⚠️ link belum ada. Isi nanti: { traveloka: "https://…", agoda: "https://…", tiketcom: "https://…" }
-  },
-  {
-    slug: "twin-room",
-    name: "Twin Room",
-    bedType: "Double Single Bed",
-    capacity: 2,
-    available: true,
-    image: "/images/room-2.jpg",
-    images: gallery(1),
-    prices: { daily: 275000, weekly: 1600000, monthly: 5500000 },
-    facilities: [...ROOM_FACILITIES],
-    bookingLinks: {}, // ⚠️ link belum ada
-  },
-  {
-    slug: "single-room",
-    name: "Single Room",
-    bedType: "Single Bed",
-    capacity: 1,
-    available: false,
-    image: "/images/room-3.jpg",
-    images: gallery(2),
-    prices: { daily: 200000, weekly: 1200000, monthly: 4000000 },
-    facilities: [...ROOM_FACILITIES],
-    bookingLinks: {}, // ⚠️ link belum ada
-  },
-];
+const GENERAL_ROOM_CATEGORY = "kamar"; // kategori fasilitas per kamar di BE
+
+/**
+ * Bentuk BE -> bentuk yang dipakai komponen. Fungsi murni (mudah diuji).
+ * Mengembalikan null bila kamar tidak punya slug (tidak bisa dibuka lewat /rooms/[slug]).
+ */
+export function toRoomDetail(dto: KamarDto): RoomDetail | null {
+  if (!dto.slug) return null;
+
+  // Gambar sampul harus yang pertama di galeri; sisanya mengikuti urutan unggah.
+  const gallery = [...(dto.gambar_kamar ?? [])].sort(
+    (a, b) => Number(b.is_cover) - Number(a.is_cover) || a.urutan - b.urutan,
+  );
+  const images = gallery.map((g) => resolveAssetUrl(g.url)).filter((url): url is string => url !== null);
+  const cover = resolveAssetUrl(dto.gambar_url);
+  // Daftar gambar kosong tetapi ada sampul lama (kolom kamar.gambar): pakai sampul itu.
+  if (images.length === 0 && cover) images.push(cover);
+
+  return {
+    slug: dto.slug,
+    name: dto.nama_kamar,
+    bedType: dto.jenis_kasur ?? "",
+    capacity: Number(dto.kapasitas),
+    available: dto.status === "available",
+    image: images[0] ?? FALLBACK_IMAGE,
+    images,
+    prices: {
+      daily: Number(dto.harga_harian),
+      weekly: Number(dto.harga_mingguan),
+      monthly: Number(dto.harga_bulanan),
+    },
+    // /kamar mengembalikan fasilitas yang ditautkan ke kamar ini; yang dari kategori lain
+    // (mis. "Umum") tidak ikut, karena sudah tampil sebagai "Fasilitas Bersama".
+    facilities: (dto.fasilitas ?? [])
+      .filter((f) => (f.kategori ?? GENERAL_ROOM_CATEGORY).trim().toLowerCase() === GENERAL_ROOM_CATEGORY)
+      .map((f) => f.nama_fasilitas),
+    bookingLinks: {
+      traveloka: safeHttpUrl(dto.link_traveloka),
+      agoda: safeHttpUrl(dto.link_agoda),
+      tiketcom: safeHttpUrl(dto.link_tiketcom),
+    },
+  };
+}
 
 export const toSummary = ({ slug, name, bedType, capacity, available, image }: RoomDetail): RoomSummary => ({
   slug, name, bedType, capacity, available, image,
 });
 
-// Sengaja async: saat diganti fetch(), pemanggil tidak perlu diubah
+// Bila API gagal, halaman tampil dengan daftar kosong dan kesalahannya dicatat di log server.
 export async function getRooms(): Promise<RoomSummary[]> {
-  return roomDetails.map(toSummary);
+  try {
+    const response = await apiFetch<ApiEnvelope<KamarDto[]>>("/kamar");
+    return response.data.flatMap((dto) => {
+      const room = toRoomDetail(dto);
+      if (!room) console.warn(`[kamar] kamar #${dto.id} tidak punya slug, dilewati.`);
+      return room ? [toSummary(room)] : [];
+    });
+  } catch (error) {
+    console.error("[kamar] gagal mengambil daftar kamar dari API:", error);
+    return [];
+  }
 }
 
+// 404 = slug memang tidak ada -> null (halaman menampilkan notFound()).
+// Kegagalan lain (server mati, 500) sengaja DILEMPAR: lebih jujur menampilkan halaman
+// error daripada "kamar tidak ditemukan" yang salah.
 export async function getRoomBySlug(slug: string): Promise<RoomDetail | null> {
-  return roomDetails.find((r) => r.slug === slug) ?? null;
+  try {
+    const response = await apiFetch<ApiEnvelope<KamarDto>>(`/kamar/slug/${encodeURIComponent(slug)}`);
+    return toRoomDetail(response.data);
+  } catch (error) {
+    if (isApiError(error) && error.status === 404) return null;
+    throw error;
+  }
 }

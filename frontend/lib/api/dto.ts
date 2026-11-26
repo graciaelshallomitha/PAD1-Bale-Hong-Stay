@@ -43,6 +43,10 @@ export type ProfilBrandDto = {
   cerita_description: string | null;
   visi: string | null;
   misi: string | null;
+  // Link video TikTok (Kelola Konten). Opsional: data lama / respons tiruan boleh tidak memilikinya.
+  video_1?: string | null;
+  video_2?: string | null;
+  video_3?: string | null;
 };
 
 export type FasilitasDto = {
@@ -56,6 +60,39 @@ export type PeraturanDto = {
   id: number;
   judul: string | null;
   deskripsi: string;
+};
+
+export type GaleriDto = {
+  id: number;
+  foto_url: string | null;
+  kategori: string | null; // teks bebas di BE; lihat parseGalleryKey di lib/api/gallery.ts
+  width: number | null; // dihitung BE saat upload; null pada data lama
+  height: number | null;
+};
+
+export type GambarKamarDto = {
+  id: number;
+  url: string;
+  is_cover: boolean;
+  urutan: number;
+};
+
+export type KamarDto = {
+  id: number;
+  nama_kamar: string;
+  slug: string | null;
+  jenis_kasur: string | null;
+  status: "available" | "not_available";
+  kapasitas: number;
+  harga_harian: number;
+  harga_mingguan: number;
+  harga_bulanan: number;
+  link_traveloka: string | null;
+  link_agoda: string | null;
+  link_tiketcom: string | null;
+  gambar_url: string | null; // URL gambar sampul
+  gambar_kamar?: GambarKamarDto[] | null;
+  fasilitas?: FasilitasDto[] | null;
 };
 
 // Nilai kolom kategori untuk fasilitas umum (default BE bila kategori tidak dikirim).
