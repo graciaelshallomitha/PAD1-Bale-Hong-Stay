@@ -3,41 +3,44 @@
 //   - fasilitas umum : GET /api/fasilitas (kategori "Umum")
 //   - peraturan      : GET /api/peraturan
 //   - lokasi         : lihat di bawah
-// Bila API gagal, halaman tetap tampil dengan daftar kosong dan kesalahannya
-// dicatat di log server (bukan merusak seluruh halaman).
+// Kegagalan API: lihat lib/data/safe.ts (produksi melempar error agar cache ISR lama dipakai).
 import type { Location, Rule } from "@/lib/types/room";
 import { buildMapEmbedUrl } from "@/lib/data/format";
 import { apiFetch } from "@/lib/api/client";
 import { GENERAL_FACILITY_CATEGORY } from "@/lib/api/dto";
 import type { ApiEnvelope, FasilitasDto, PeraturanDto, ProfilBrandDto, TempatTerdekatDto } from "@/lib/api/dto";
 import { getProfile } from "@/lib/api/profile";
+import { safeHttpUrl } from "@/lib/api/assets";
+import { loadOrFallback, shouldFailLoudly } from "@/lib/data/safe";
 
 // Fasilitas Bersama = Fasilitas Umum dari admin
 export async function getCommonFacilities(): Promise<string[]> {
-  try {
-    const response = await apiFetch<ApiEnvelope<FasilitasDto[]>>("/fasilitas");
-    return response.data
-      .filter((item) => (item.kategori ?? GENERAL_FACILITY_CATEGORY).trim().toLowerCase() === "umum")
-      .map((item) => item.nama_fasilitas);
-  } catch (error) {
-    console.error("[fasilitas] gagal mengambil fasilitas umum dari API:", error);
-    return [];
-  }
+  return loadOrFallback(
+    "fasilitas",
+    async () => {
+      const response = await apiFetch<ApiEnvelope<FasilitasDto[]>>("/fasilitas");
+      return response.data
+        .filter((item) => (item.kategori ?? GENERAL_FACILITY_CATEGORY).trim().toLowerCase() === "umum")
+        .map((item) => item.nama_fasilitas);
+    },
+    [],
+  );
 }
 
 // Peraturan Umum dari admin
 export async function getRules(): Promise<Rule[]> {
-  try {
-    const response = await apiFetch<ApiEnvelope<PeraturanDto[]>>("/peraturan");
-    return response.data.map((item) => ({
-      id: item.id,
-      title: item.judul ?? "",
-      description: item.deskripsi,
-    }));
-  } catch (error) {
-    console.error("[peraturan] gagal mengambil peraturan dari API:", error);
-    return [];
-  }
+  return loadOrFallback(
+    "peraturan",
+    async () => {
+      const response = await apiFetch<ApiEnvelope<PeraturanDto[]>>("/peraturan");
+      return response.data.map((item) => ({
+        id: item.id,
+        title: item.judul ?? "",
+        description: item.deskripsi,
+      }));
+    },
+    [],
+  );
 }
 
 // Lokasi dari admin (Kelola Informasi, Lokasi): terhubung ke Laravel.
@@ -60,6 +63,12 @@ export async function getLocation(): Promise<Location> {
     getProfile(),
   ]);
 
+  // Di produksi, kegagalan salah satunya dilempar agar cache ISR lama tetap dipakai.
+  if (shouldFailLoudly()) {
+    if (placesResult.status === "rejected") throw placesResult.reason;
+    if (profileResult.status === "rejected") throw profileResult.reason;
+  }
+
   if (placesResult.status === "rejected") console.error("[lokasi] gagal mengambil tempat terdekat:", placesResult.reason);
   if (profileResult.status === "rejected") console.error("[lokasi] gagal mengambil profil brand:", profileResult.reason);
 
@@ -81,15 +90,18 @@ export type MapInfo = {
 
 /** Peta dan link maps untuk halaman About. */
 export async function getMapInfo(): Promise<MapInfo> {
-  try {
-    const profile = await getProfile();
-    const query = mapQueryFrom(profile);
-    return {
-      embedUrl: query ? buildMapEmbedUrl(query, 17) : null,
-      mapsUrl: profile?.maps_url || null,
-    };
-  } catch (error) {
-    console.error("[about] gagal mengambil profil brand:", error);
-    return { embedUrl: null, mapsUrl: null };
-  }
+  return loadOrFallback<MapInfo>(
+    "about",
+    async () => {
+      const profile = await getProfile();
+      const query = mapQueryFrom(profile);
+      const mapsUrl = profile?.maps_url ?? "";
+      return {
+        embedUrl: query ? buildMapEmbedUrl(query, 17) : null,
+        // Hanya http/https yang boleh menjadi href (lihat safeHttpUrl).
+        mapsUrl: mapsUrl && safeHttpUrl(mapsUrl) ? mapsUrl : null,
+      };
+    },
+    { embedUrl: null, mapsUrl: null },
+  );
 }

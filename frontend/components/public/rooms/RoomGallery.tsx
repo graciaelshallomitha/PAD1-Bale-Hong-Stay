@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Container from "@/components/ui/Container";
+import { isLocalImageUrl } from "@/lib/api/assets";
 
 export default function RoomGallery({ images, roomName }: { images: string[]; roomName: string }) {
   const [active, setActive] = useState(0);
@@ -13,7 +14,7 @@ export default function RoomGallery({ images, roomName }: { images: string[]; ro
       {/* MOBILE: 1 foto besar + baris thumbnail yang bisa di-scroll */}
       <div className="lg:hidden">
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-          <Image src={images[active]} alt={`${roomName} foto ${active + 1}`} fill priority sizes="100vw" className="object-cover" />
+          <Image src={images[active]} alt={`${roomName} foto ${active + 1}`} fill priority unoptimized={isLocalImageUrl(images[active])} sizes="100vw" className="object-cover" />
         </div>
         <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
           {images.map((src, i) => (
@@ -24,7 +25,7 @@ export default function RoomGallery({ images, roomName }: { images: string[]; ro
               aria-label={`Tampilkan foto ${i + 1}`}
               className={`relative h-16 w-20 shrink-0 overflow-hidden rounded-lg ${i === active ? "ring-2 ring-brand" : "opacity-80"}`}
             >
-              <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+              <Image src={src} alt="" fill unoptimized={isLocalImageUrl(src)} sizes="80px" className="object-cover" />
             </button>
           ))}
         </div>
@@ -38,6 +39,7 @@ export default function RoomGallery({ images, roomName }: { images: string[]; ro
               src={src}
               alt={`${roomName} foto ${i + 1}`}
               fill
+              unoptimized={isLocalImageUrl(src)}
               priority={i === 0}
               sizes={i === 0 ? "45vw" : "22vw"}
               className="object-cover"

@@ -6,6 +6,7 @@ import { galleryFilters, type GalleryImage } from "@/lib/data/gallery";
 import { buildJustifiedRows } from "@/lib/layout/justifiedLayout";
 import { useContainerWidth } from "@/hooks/useContainerWidth";
 import GalleryPagination from "./GalleryPagination";
+import { isLocalImageUrl } from "@/lib/api/assets";
 
 const PAGE_SIZE = 12;
 
@@ -104,6 +105,7 @@ export default function GalleryBrowser({ images }: Props) {
                     {item.src && (
                       <Image
                         src={item.src}
+                        unoptimized={isLocalImageUrl(item.src)}
                         alt={item.alt}
                         fill
                         sizes={`${width}px`}

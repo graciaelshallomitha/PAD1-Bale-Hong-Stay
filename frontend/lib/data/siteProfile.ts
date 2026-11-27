@@ -1,6 +1,7 @@
 // Fungsi murni untuk mengubah profil brand dari API menjadi data halaman publik.
 // Aturannya: nilai dari admin dipakai bila terisi, bila kosong dipakai data statis
 // (supaya halaman tidak pernah kosong atau menampilkan tautan buatan).
+import { safeHttpUrl } from "@/lib/api/assets";
 import type { ProfilBrandDto } from "@/lib/api/dto";
 import type { aboutData } from "@/lib/data/about";
 
@@ -99,6 +100,10 @@ export function tiktokVideoId(link: string | null | undefined): string | null {
 
 const filled = (value: string | null | undefined) => (value ?? "").trim();
 
+// Link dari admin yang menjadi href: hanya http/https yang lolos ("javascript:..." dan
+// teks bebas dianggap belum diisi). Nilai asli dikembalikan apa adanya, tanpa normalisasi.
+const cleanLink = (value: string | null | undefined) => (safeHttpUrl(value) ? filled(value) : "");
+
 // ---- Home ---------------------------------------------------------------
 export function mergeHero<T extends { title: string; description: string }>(
   base: T,
@@ -116,8 +121,8 @@ type Social = { label: string; href: string };
 export type ContactData = { address: string; instagram: Social; tiktok: Social; whatsapp: Social };
 
 export function buildContact<C extends ContactData>(base: C, profile: ProfilBrandDto | null): C {
-  const instagram = filled(profile?.instagram);
-  const tiktok = filled(profile?.tiktok);
+  const instagram = cleanLink(profile?.instagram);
+  const tiktok = cleanLink(profile?.tiktok);
   const wa = whatsappUrl(profile?.no_telp);
 
   return {
@@ -135,8 +140,8 @@ export function buildAboutData(base: AboutData, profile: ProfilBrandDto | null):
   const storyText = filled(profile?.cerita_description);
   const vision = filled(profile?.visi).replace(/^[“"]+|[”"]+$/g, "");
 
-  const instagram = filled(profile?.instagram);
-  const tiktok = filled(profile?.tiktok);
+  const instagram = cleanLink(profile?.instagram);
+  const tiktok = cleanLink(profile?.tiktok);
   const wa = whatsappUrl(profile?.no_telp);
 
   const items = base.contact.items.map((item) => {

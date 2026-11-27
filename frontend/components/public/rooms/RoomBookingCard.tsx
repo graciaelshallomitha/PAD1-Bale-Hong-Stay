@@ -1,6 +1,6 @@
 // components/public/rooms/RoomBookingCard.tsx
 // Isi kartu: nama kamar, tipe bed, kapasitas, harga + tab periode, dan "Cek Harga & Ketersediaan"
-// (daftar link vertikal: Traveloka, Agoda, Tiket.com).
+// (daftar link vertikal: Traveloka, Agoda, Tiket.com, Booking.com).
 // Posisi (kolom kanan + sticky) diatur oleh halaman, bukan oleh komponen ini.
 "use client"; // ada state untuk tab Harian/Mingguan/Bulanan
 import { useState } from "react";
@@ -20,7 +20,8 @@ const PERIODS = [
 const PLATFORMS = [
   { key: "traveloka", label: "Traveloka", logo: "traveloka.png" },
   { key: "agoda", label: "Agoda", logo: "agoda.png" },
-  { key: "tiketcom", label: "Tiket.com", logo: "tiketcom.webp" }, 
+  { key: "tiketcom", label: "Tiket.com", logo: "tiketcom.webp" },
+  { key: "booking", label: "Booking.com", logo: "booking.png" },
 ] as const;
 
 const ROW = "flex items-center gap-4 rounded-lg border border-brand/15 bg-white px-4 py-3";

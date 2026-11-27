@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { getAboutData } from "@/lib/data/profile";
 import { getMapInfo } from "@/lib/data/info";

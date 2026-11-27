@@ -250,12 +250,35 @@ export default function LocationTab() {
         distance: distance.trim(),
       }));
 
-      // TODO(API): the real API may need separate calls, so one of them could
-      // succeed while the other fails. Decide with the backend how to handle that.
-      const [, savedPlaces] = await Promise.all([
+      // Dua permintaan terpisah ke BE (profil brand dan tempat terdekat), jadi satu bisa
+      // berhasil sementara yang lain gagal. Keduanya ditunggu sampai selesai, lalu kegagalan
+      // sebagian dilaporkan jelas supaya admin tahu apa yang sudah tersimpan.
+      const [locationResult, placesResult] = await Promise.allSettled([
         locationInfo.update({ address, mapsUrl }),
         nearbyPlaces.saveAll(places),
       ]);
+
+      if (locationResult.status !== "fulfilled" || placesResult.status !== "fulfilled") {
+        const reason: unknown =
+          locationResult.status === "rejected"
+            ? locationResult.reason
+            : placesResult.status === "rejected"
+              ? placesResult.reason
+              : undefined;
+        const detail =
+          reason instanceof Error && reason.message ? reason.message : "Gagal menyimpan perubahan. Silakan coba lagi.";
+        const savedPart =
+          locationResult.status === "fulfilled"
+            ? "alamat dan link maps"
+            : placesResult.status === "fulfilled"
+              ? "tempat terdekat"
+              : null;
+        throw new Error(
+          savedPart ? `${detail} Namun ${savedPart} sudah tersimpan; simpan ulang untuk mencoba lagi.` : detail,
+        );
+      }
+
+      const savedPlaces = placesResult.value;
 
       setDraft({ address, mapsUrl, places: savedPlaces });
       setIsDirty(false);

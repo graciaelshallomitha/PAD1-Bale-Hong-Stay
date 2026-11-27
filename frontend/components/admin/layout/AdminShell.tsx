@@ -23,7 +23,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     setIsLoggingOut(true);
 
     try {
-      await logout(); // TODO: real API call later; handle failure (show an error) then
+      await logout(); // token lokal selalu dihapus, walau request ke server gagal
       router.replace("/admin/login");
     } finally {
       setIsLoggingOut(false);
