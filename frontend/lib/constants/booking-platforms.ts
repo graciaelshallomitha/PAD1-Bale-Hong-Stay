@@ -1,6 +1,6 @@
 // Link halaman Bale Hong di platform booking. Dipakai di kartu "Cek Harga & Ketersediaan"
-// pada detail kamar. Link per kamar dari admin (Kelola Rooms), bila diisi, menggantikan
-// link bawaan ini untuk kamar tersebut. Booking.com hanya memakai link bawaan.
+// pada detail kamar, SAMA untuk semua kamar (tidak ada field link per kamar di admin).
+// Untuk mengubah link, edit file ini.
 export const DEFAULT_BOOKING_LINKS = {
   traveloka: "https://www.traveloka.com/id-id/hotel/indonesia/bale-hong-living-9000008611387",
   agoda: "https://www.agoda.com/bale-hong-living/hotel/yogyakarta-id.html?cid=1844104&ds=hkL820YoknnalrKZ",

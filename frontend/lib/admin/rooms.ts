@@ -17,7 +17,7 @@
 // Form memakai string untuk semua nilai; konversi ke angka hanya terjadi di sini.
 // ============================================================================
 import { apiFetch } from "@/lib/api/client";
-import { resolveAssetUrl, safeHttpUrl } from "@/lib/api/assets";
+import { resolveAssetUrl } from "@/lib/api/assets";
 import { ROOM_FACILITY_CATEGORY } from "@/lib/api/dto";
 import type { ApiEnvelope, FasilitasDto, KamarDto } from "@/lib/api/dto";
 import { ApiError } from "@/lib/api/errors";
@@ -39,9 +39,6 @@ export type Room = {
   pricePerDay: string;
   pricePerWeek: string;
   pricePerMonth: string;
-  linkTraveloka: string;
-  linkAgoda: string;
-  linkTiketcom: string;
   status: RoomStatus;
   facilities: Facility[];
   images: RoomImage[];
@@ -53,10 +50,7 @@ export type FieldKey =
   | "capacity"
   | "pricePerDay"
   | "pricePerWeek"
-  | "pricePerMonth"
-  | "linkTraveloka"
-  | "linkAgoda"
-  | "linkTiketcom";
+  | "pricePerMonth";
 
 export type FieldErrors = Partial<Record<FieldKey | "images", string>>;
 
@@ -92,9 +86,6 @@ export function toRoom(dto: KamarDto): Room {
     pricePerDay: numberText(dto.harga_harian),
     pricePerWeek: numberText(dto.harga_mingguan),
     pricePerMonth: numberText(dto.harga_bulanan),
-    linkTraveloka: dto.link_traveloka ?? "",
-    linkAgoda: dto.link_agoda ?? "",
-    linkTiketcom: dto.link_tiketcom ?? "",
     status: dto.status === "available" ? "available" : "unavailable",
     facilities: (dto.fasilitas ?? []).map((facility) => ({
       id: String(facility.id),
@@ -167,12 +158,6 @@ const scalarFields = (room: Room) => ({
   harga_bulanan: Number(room.pricePerMonth),
 });
 
-const LINK_FIELDS = [
-  { api: "link_traveloka", key: "linkTraveloka" },
-  { api: "link_agoda", key: "linkAgoda" },
-  { api: "link_tiketcom", key: "linkTiketcom" },
-] as const;
-
 function withPartialNotice(error: unknown): unknown {
   if (error instanceof ApiError) {
     return new ApiError(
@@ -194,10 +179,6 @@ export async function saveRoom(room: Room, previous: Room | null): Promise<Room>
   if (room.isNew || !previous) {
     const body = new FormData();
     for (const [name, value] of Object.entries(scalarFields(room))) body.append(name, String(value));
-    for (const { api, key } of LINK_FIELDS) {
-      const value = room[key].trim();
-      if (value) body.append(api, value);
-    }
     for (const id of facilityIds) body.append("fasilitas_ids[]", String(id));
     for (const image of room.images) {
       if (image.file) body.append("gambar[]", image.file);
@@ -218,7 +199,6 @@ export async function saveRoom(room: Room, previous: Room | null): Promise<Room>
     auth: true,
     body: {
       ...scalarFields(room),
-      ...Object.fromEntries(LINK_FIELDS.map(({ api, key }) => [api, room[key].trim() || null])),
       fasilitas_ids: facilityIds,
     },
   });
@@ -260,9 +240,6 @@ export function createEmptyRoom(): Room {
     pricePerDay: "",
     pricePerWeek: "",
     pricePerMonth: "",
-    linkTraveloka: "",
-    linkAgoda: "",
-    linkTiketcom: "",
     status: "available",
     facilities: [],
     images: [],
@@ -283,11 +260,6 @@ export function validateRoom(room: Room): FieldErrors {
     if (!room[key] || Number(room[key]) <= 0) {
       errors[key] = "Harga harus lebih dari 0.";
     }
-  }
-
-  for (const key of ["linkTraveloka", "linkAgoda", "linkTiketcom"] as const) {
-    const value = room[key].trim();
-    if (value && !safeHttpUrl(value)) errors[key] = "Link harus diawali http:// atau https://.";
   }
 
   if (room.images.length === 0) errors.images = "Tambahkan minimal 1 gambar kamar.";

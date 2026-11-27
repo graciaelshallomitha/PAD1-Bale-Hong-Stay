@@ -91,7 +91,6 @@ async function main() {
   let room: any;
   await step("kamar: buat dengan 2 gambar + fasilitas (dedupe nama)", async () => {
     const draft = { ...R.createEmptyRoom(), name: `Kamar ${tag}`, bedType: "Queen", capacity: "2", pricePerDay: "250000", pricePerWeek: "1500000", pricePerMonth: "5000000",
-      linkTraveloka: "https://www.traveloka.com/uji",
       facilities: [{ id: "u1", label: "AC" }, { id: "u2", label: "Kipas Angin " }, { id: "u3", label: "kipas angin" }],
       images: [{ id: "n1", url: null, file: IMG("room-1.jpg") }, { id: "n2", url: null, file: IMG("room-2.jpg") }] };
     assert.deepEqual(R.validateRoom(draft), {});

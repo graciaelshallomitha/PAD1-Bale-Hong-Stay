@@ -180,8 +180,8 @@ async function main() {
   assert.deepEqual(d.images, [3, 1, 2].map((i) => `${origin}/storage/kamar/${i}.jpg`)); ok("galeri detail: sampul dulu, sisanya sesuai urutan unggah");
   assert.deepEqual(d.prices, { daily: 75000, weekly: 245000, monthly: 2100000 }); assert.deepEqual(d.facilities, ["AC"]); ok("harga dan fasilitas: hanya kategori Kamar");
   const DL = (await import("@/lib/constants/booking-platforms")).DEFAULT_BOOKING_LINKS;
-  assert.deepEqual(d.bookingLinks, { traveloka: "https://www.traveloka.com/x", agoda: DL.agoda, tiketcom: DL.tiketcom, booking: DL.booking });
-  ok("link booking: link kamar (https) menggantikan bawaan; javascript: dan kosong memakai link bawaan; Booking.com selalu bawaan");
+  assert.deepEqual(d.bookingLinks, { traveloka: DL.traveloka, agoda: DL.agoda, tiketcom: DL.tiketcom, booking: DL.booking });
+  ok("link booking: selalu link bawaan yang sama untuk semua kamar; field link per kamar dari API (https, javascript:, kosong) diabaikan");
   assert.equal(await R.getRoomBySlug("tidak-ada"), null); ok("slug tidak ada (404) -> null");
   const spare = R.toRoomDetail({ ...kamar[0], gambar_kamar: [], gambar_url: null, status: "not_available" })!;
   assert.deepEqual([spare.images, spare.image, spare.available], [[], "/images/room-1.jpg", false]); ok("tanpa gambar: images kosong, kartu memakai gambar cadangan");

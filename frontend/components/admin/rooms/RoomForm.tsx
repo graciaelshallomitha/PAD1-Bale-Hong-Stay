@@ -17,9 +17,6 @@ const TEXT_FIELDS: { key: FieldKey; label: string; numeric: boolean }[] = [
   { key: "pricePerDay", label: "Harga /hari", numeric: true },
   { key: "pricePerWeek", label: "Harga /minggu", numeric: true },
   { key: "pricePerMonth", label: "Harga /bulan", numeric: true },
-  { key: "linkTraveloka", label: "Link Traveloka", numeric: false },
-  { key: "linkAgoda", label: "Link Agoda", numeric: false },
-  { key: "linkTiketcom", label: "Link Tiket.com", numeric: false },
 ];
 
 const STATUS_OPTIONS: { value: RoomStatus; label: string }[] = [

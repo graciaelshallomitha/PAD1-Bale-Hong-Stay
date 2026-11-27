@@ -102,8 +102,8 @@ async function main() {
   assert.equal(rooms.length, 1);
   const r = rooms[0];
   assert.deepEqual(
-    { id: r.id, name: r.name, bedType: r.bedType, capacity: r.capacity, day: r.pricePerDay, week: r.pricePerWeek, month: r.pricePerMonth, status: r.status, tvl: r.linkTraveloka, agoda: r.linkAgoda },
-    { id: "7", name: "Kamar Arjuna", bedType: "Queen Bed", capacity: "2", day: "150000", week: "900000", month: "3000000", status: "available", tvl: "https://www.traveloka.com/x", agoda: "" },
+    { id: r.id, name: r.name, bedType: r.bedType, capacity: r.capacity, day: r.pricePerDay, week: r.pricePerWeek, month: r.pricePerMonth, status: r.status },
+    { id: "7", name: "Kamar Arjuna", bedType: "Queen Bed", capacity: "2", day: "150000", week: "900000", month: "3000000", status: "available" },
   );
   ok("getRooms: field BE -> string form, link kosong -> \"\"");
   assert.deepEqual(r.images.map((i) => i.id), ["2", "1", "3"]); // sampul dulu
@@ -116,32 +116,32 @@ async function main() {
 
   // ---- validasi ----
   const empty = R.createEmptyRoom();
-  const errs = R.validateRoom({ ...empty, name: "A", bedType: "B", capacity: "0", pricePerDay: "0", pricePerWeek: "1", pricePerMonth: "1", linkAgoda: "javascript:alert(1)" });
-  assert.ok(errs.capacity && errs.pricePerDay && errs.linkAgoda && errs.images && !errs.name && !errs.pricePerWeek);
-  ok("validateRoom: kapasitas 0, harga 0, link javascript:, tanpa gambar ditolak");
+  const errs = R.validateRoom({ ...empty, name: "A", bedType: "B", capacity: "0", pricePerDay: "0", pricePerWeek: "1", pricePerMonth: "1" });
+  assert.ok(errs.capacity && errs.pricePerDay && errs.images && !errs.name && !errs.pricePerWeek);
+  ok("validateRoom: kapasitas 0, harga 0, tanpa gambar ditolak");
   const file = (name: string) => new File([new Uint8Array([1, 2, 3])], name, { type: "image/jpeg" });
   const valid = { ...empty, name: "Kamar Baru", bedType: "Single Bed", capacity: "1", pricePerDay: "100000", pricePerWeek: "600000", pricePerMonth: "2000000", images: [{ id: "x1", url: null, file: file("a.jpg") }, { id: "x2", url: null, file: file("b.jpg") }] };
   assert.deepEqual(R.validateRoom(valid), {}); ok("validateRoom: data lengkap lolos");
 
   // ---- kamar baru ----
   calls = [];
-  const created = await R.saveRoom({ ...valid, linkTraveloka: "https://www.traveloka.com/y", facilities: [{ id: "u1", label: "ac " }, { id: "u2", label: "Kipas Angin" }, { id: "u3", label: "kipas angin" }] }, null);
+  const created = await R.saveRoom({ ...valid, facilities: [{ id: "u1", label: "ac " }, { id: "u2", label: "Kipas Angin" }, { id: "u3", label: "kipas angin" }] }, null);
   const w = writes();
   assert.deepEqual(w.map((c) => `${c.method} ${c.url}`), ["POST /api/admin/fasilitas", "POST /api/admin/kamar"]);
   assert.equal(JSON.parse(w[0].raw).kategori, "Kamar"); ok("fasilitas baru dibuat sekali (kategori Kamar); \"ac \" memakai AC yang sudah ada; duplikat nama digabung");
   const post = w[1];
   assert.match(post.type ?? "", /^multipart\/form-data/);
   assert.equal(count(post.raw, 'name="gambar[]"'), 2); assert.equal(count(post.raw, 'name="fasilitas_ids[]"'), 2);
-  assert.ok(post.raw.includes('name="cover_index"') && post.raw.includes('name="status"') && post.raw.includes("available") && post.raw.includes("https://www.traveloka.com/y"));
-  assert.ok(!post.raw.includes('name="link_agoda"')); // link kosong tidak dikirim
-  ok("kamar baru: multipart berisi 2 gambar[], 2 fasilitas_ids[], cover_index, status, link yang diisi saja");
+  assert.ok(post.raw.includes('name="cover_index"') && post.raw.includes('name="status"') && post.raw.includes("available"));
+  assert.ok(!/name="link_/.test(post.raw)); // tidak ada field link booking per kamar
+  ok("kamar baru: multipart berisi 2 gambar[], 2 fasilitas_ids[], cover_index, status; tanpa field link booking");
   assert.equal(created.id, "8"); assert.equal(created.isNew, undefined); assert.equal(created.images.length, 2); ok("hasil simpan: id dari server, isNew hilang");
 
   // ---- ubah kamar: ganti nama, hapus gambar 1 dan 3, tambah 1 baru ----
   calls = [];
   const before = (await R.getRooms()).find((x) => x.id === "7")!;
   const draft = {
-    ...before, name: "Kamar Arjuna 2", status: "unavailable" as const, linkTraveloka: "",
+    ...before, name: "Kamar Arjuna 2", status: "unavailable" as const,
     images: [before.images[0], { id: "n1", url: null, file: file("c.jpg") }], // sisakan sampul (id 2) + 1 baru; id 1 dan 3 dihapus
   };
   const saved = await R.saveRoom(draft, before);
@@ -155,8 +155,8 @@ async function main() {
   const put = JSON.parse(writes()[0].raw);
   assert.ok(!("gambar" in put) && !("images" in put)); ok("PUT tidak menyertakan gambar (BE akan menghapus semua gambar bila ada)");
   assert.deepEqual(
-    { nama: put.nama_kamar, status: put.status, kap: put.kapasitas, harian: put.harga_harian, tvl: put.link_traveloka, fas: put.fasilitas_ids },
-    { nama: "Kamar Arjuna 2", status: "not_available", kap: 2, harian: 150000, tvl: null, fas: [2] },
+    { nama: put.nama_kamar, status: put.status, kap: put.kapasitas, harian: put.harga_harian, fas: put.fasilitas_ids },
+    { nama: "Kamar Arjuna 2", status: "not_available", kap: 2, harian: 150000, fas: [2] },
   ); ok("PUT: angka dikirim sebagai angka, status not_available, link kosong -> null, fasilitas_ids");
   assert.equal(calls.at(-1)!.method, "GET"); assert.equal(calls.at(-1)!.url, "/api/kamar/7");
   assert.deepEqual(saved.images.map((i) => i.id), ["2", "100"]); assert.equal(saved.name, "Kamar Arjuna 2");

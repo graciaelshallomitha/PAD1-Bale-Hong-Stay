@@ -4,7 +4,7 @@
 //   GET /api/kamar/slug/{slug}  -> detail (/rooms/[slug])
 // PENTING: file ini TIDAK boleh meng-import "@/lib/data/public" (hindari circular import).
 import { apiFetch } from "@/lib/api/client";
-import { resolveAssetUrl, safeHttpUrl } from "@/lib/api/assets";
+import { resolveAssetUrl } from "@/lib/api/assets";
 import { isApiError } from "@/lib/api/errors";
 import { loadOrFallback } from "@/lib/data/safe";
 import { DEFAULT_BOOKING_LINKS } from "@/lib/constants/booking-platforms";
@@ -50,12 +50,8 @@ export function toRoomDetail(dto: KamarDto): RoomDetail | null {
     facilities: (dto.fasilitas ?? [])
       .filter((f) => (f.kategori ?? GENERAL_ROOM_CATEGORY).trim().toLowerCase() === GENERAL_ROOM_CATEGORY)
       .map((f) => f.nama_fasilitas),
-    bookingLinks: {
-      traveloka: safeHttpUrl(dto.link_traveloka) ?? DEFAULT_BOOKING_LINKS.traveloka,
-      agoda: safeHttpUrl(dto.link_agoda) ?? DEFAULT_BOOKING_LINKS.agoda,
-      tiketcom: safeHttpUrl(dto.link_tiketcom) ?? DEFAULT_BOOKING_LINKS.tiketcom,
-      booking: DEFAULT_BOOKING_LINKS.booking,
-    },
+    // Link booking sama untuk semua kamar (lib/constants/booking-platforms.ts); tidak ada field per kamar.
+    bookingLinks: { ...DEFAULT_BOOKING_LINKS },
   };
 }
 
