@@ -7,6 +7,11 @@ import { getToken } from "@/lib/api/token";
 
 const LOGIN_PATH = "/admin/login";
 
+// "unknown" = belum bisa membaca localStorage (render di server / hidrasi pertama).
+// Penjaga TIDAK boleh mengambil keputusan saat "unknown"; kalau tidak, muat ulang halaman
+// selalu terlempar ke login walau token tersimpan (snapshot server dibaca sebagai "tanpa token").
+type AuthState = "unknown" | "authed" | "anon";
+
 // Token berubah di tab lain (mis. logout di tab kedua) memicu event "storage".
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -28,26 +33,27 @@ export default function AdminAuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const isLoginPage = pathname === LOGIN_PATH;
 
-  // Snapshot server = false: halaman terlindungi tidak pernah dirender di server.
-  const hasToken = useSyncExternalStore(
+  // Snapshot server = "unknown": halaman terlindungi tidak pernah dirender di server.
+  const authState = useSyncExternalStore<AuthState>(
     subscribe,
-    () => getToken() !== null,
-    () => false,
+    () => (getToken() !== null ? "authed" : "anon"),
+    () => "unknown",
   );
 
+  // Hanya "anon" (sudah terbaca di browser dan memang tanpa token) yang diarahkan ke login.
   useEffect(() => {
-    if (!isLoginPage && !hasToken) router.replace(LOGIN_PATH);
-  }, [isLoginPage, hasToken, router]);
+    if (!isLoginPage && authState === "anon") router.replace(LOGIN_PATH);
+  }, [isLoginPage, authState, router]);
 
   // Token yang tersimpan belum tentu masih sah (dicabut / kedaluwarsa di server).
   // Satu pemeriksaan ke /admin/me per kunjungan: bila 401, apiFetch menghapus token dan
   // mengarahkan ke login. Kegagalan lain (mis. jaringan putus) diabaikan agar panel tetap terbuka.
   useEffect(() => {
-    if (isLoginPage || !hasToken) return;
+    if (isLoginPage || authState !== "authed") return;
     apiFetch<unknown>("/admin/me", { auth: true }).catch(() => undefined);
-  }, [isLoginPage, hasToken]);
+  }, [isLoginPage, authState]);
 
-  if (!isLoginPage && !hasToken) return null;
+  if (!isLoginPage && authState !== "authed") return null;
 
   return <>{children}</>;
 }

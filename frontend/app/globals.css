@@ -7,6 +7,10 @@
   /* Bale Hong Design System */
   --font-heading: var(--font-crimson-pro);
   --font-body: var(--font-jost);
+
+  /* Lebar sidebar admin desktop. Dipakai AdminShell (lebar sidebar + padding konten) dan
+     FloatingAddButton (jarak dari tepi kanan). Tanpa nilai ini konten tertutup sidebar. */
+  --sidebar-width: 16.5rem;
 }
 
 @layer components {

@@ -87,9 +87,6 @@ export type KamarDto = {
   harga_harian: number;
   harga_mingguan: number;
   harga_bulanan: number;
-  link_traveloka: string | null;
-  link_agoda: string | null;
-  link_tiketcom: string | null;
   gambar_url: string | null; // URL gambar sampul
   gambar_kamar?: GambarKamarDto[] | null;
   fasilitas?: FasilitasDto[] | null;
