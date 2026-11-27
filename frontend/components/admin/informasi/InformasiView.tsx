@@ -9,7 +9,7 @@ import { INFO_TABS, infoTabHref } from "@/lib/admin/informasiTabs";
 import type { InfoTabKey } from "@/lib/admin/informasiTabs";
 
 // Server component: it only decides WHICH tab to show. Each tab loads its
-// own data in the browser (the dummy data lives there).
+// own data from the API in the browser.
 export default function InformasiView({ tab }: { tab: InfoTabKey }) {
   return (
     <>

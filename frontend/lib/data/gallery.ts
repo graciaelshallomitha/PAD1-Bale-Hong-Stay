@@ -1,8 +1,8 @@
 // Galeri untuk halaman publik, dari GET /api/galeri (lewat lib/api/gallery.ts).
-// Bila API gagal, halaman tetap tampil dengan daftar kosong dan kesalahannya dicatat
-// di log server (sama seperti lib/data/info.ts).
+// Kegagalan API: lihat lib/data/safe.ts (produksi melempar error agar cache ISR lama dipakai).
 import { fetchGallery } from "@/lib/api/gallery";
 import type { GalleryKey } from "@/lib/api/gallery";
+import { loadOrFallback } from "@/lib/data/safe";
 
 export type GalleryCategory = "rooms" | "facilities" | "views" | "visitors";
 
@@ -30,19 +30,19 @@ const ALT_LABEL: Record<GalleryKey, string> = {
 };
 
 export async function getGalleryImages(): Promise<GalleryImage[]> {
-  try {
-    return (await fetchGallery()).map((item) => ({
-      id: item.id,
-      src: item.url,
-      alt: item.key ? `Foto ${ALT_LABEL[item.key]} Bale Hong` : "Foto galeri Bale Hong",
-      category: item.key ? PUBLIC_CATEGORY[item.key] : null,
-      width: item.width,
-      height: item.height,
-    }));
-  } catch (error) {
-    console.error("[galeri] gagal mengambil foto dari API:", error);
-    return [];
-  }
+  return loadOrFallback(
+    "galeri",
+    async () =>
+      (await fetchGallery()).map((item) => ({
+        id: item.id,
+        src: item.url,
+        alt: item.key ? `Foto ${ALT_LABEL[item.key]} Bale Hong` : "Foto galeri Bale Hong",
+        category: item.key ? PUBLIC_CATEGORY[item.key] : null,
+        width: item.width,
+        height: item.height,
+      })),
+    [],
+  );
 }
 
 export const galleryFilters: { label: string; value: GalleryCategory | "all" }[] = [

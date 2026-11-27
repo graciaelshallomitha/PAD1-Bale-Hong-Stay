@@ -153,7 +153,6 @@ async function main() {
 
   // 11 network failure
   const { apiFetch } = await import("@/lib/api/client");
-  const prev = process.env.NEXT_PUBLIC_API_URL;
   server.close();
   await assert.rejects(apiFetch("/faq"), (e: any) => isApiError(e) && e.status === 0 && e.message.startsWith("Tidak dapat terhubung")); ok("server mati -> ApiError status 0 dengan pesan ramah");
   console.log(`\nSEMUA ${n} PENGUJIAN LULUS`);

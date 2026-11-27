@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { apiFetch } from "@/lib/api/client";
 import { getToken } from "@/lib/api/token";
 
 const LOGIN_PATH = "/admin/login";
@@ -19,7 +20,7 @@ function subscribe(onChange: () => void) {
  *
  * Ini penjaga untuk kenyamanan dan kerapian, BUKAN pengaman data: data tetap
  * dilindungi oleh backend, yang menolak (401) setiap permintaan admin tanpa
- * token yang sah. Penjaga di sisi server (middleware/proxy) bisa ditambahkan
+ * token yang sah. Keabsahan token diperiksa satu kali ke /admin/me saat panel dibuka. Penjaga di sisi server (middleware/proxy) bisa ditambahkan
  * nanti; versi ini bekerja di semua versi Next.js.
  */
 export default function AdminAuthGuard({ children }: { children: ReactNode }) {
@@ -37,6 +38,14 @@ export default function AdminAuthGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLoginPage && !hasToken) router.replace(LOGIN_PATH);
   }, [isLoginPage, hasToken, router]);
+
+  // Token yang tersimpan belum tentu masih sah (dicabut / kedaluwarsa di server).
+  // Satu pemeriksaan ke /admin/me per kunjungan: bila 401, apiFetch menghapus token dan
+  // mengarahkan ke login. Kegagalan lain (mis. jaringan putus) diabaikan agar panel tetap terbuka.
+  useEffect(() => {
+    if (isLoginPage || !hasToken) return;
+    apiFetch<unknown>("/admin/me", { auth: true }).catch(() => undefined);
+  }, [isLoginPage, hasToken]);
 
   if (!isLoginPage && !hasToken) return null;
 

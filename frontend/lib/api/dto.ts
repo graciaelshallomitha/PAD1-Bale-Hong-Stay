@@ -95,6 +95,9 @@ export type KamarDto = {
   fasilitas?: FasilitasDto[] | null;
 };
 
+// Nilai kolom kategori untuk fasilitas per kamar (Kelola Rooms).
+export const ROOM_FACILITY_CATEGORY = "Kamar";
+
 // Nilai kolom kategori untuk fasilitas umum (default BE bila kategori tidak dikirim).
 export const GENERAL_FACILITY_CATEGORY = "Umum";
 

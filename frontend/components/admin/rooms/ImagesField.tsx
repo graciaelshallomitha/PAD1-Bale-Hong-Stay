@@ -13,13 +13,15 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type ImagesFieldProps = {
   images: RoomImage[];
+  error?: string; // dari validasi form (mis. belum ada gambar)
   onAdd: (files: File[]) => void;
   onRemove: (image: RoomImage) => void; // parent shows the confirm popup
 };
 
-export default function ImagesField({ images, onAdd, onRemove }: ImagesFieldProps) {
+export default function ImagesField({ images, error: formError, onAdd, onRemove }: ImagesFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState("");
+  const [fileError, setFileError] = useState("");
+  const error = fileError || formError || "";
 
   function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
@@ -39,7 +41,7 @@ export default function ImagesField({ images, onAdd, onRemove }: ImagesFieldProp
       }
     }
 
-    setError(problems.join(" "));
+    setFileError(problems.join(" "));
     if (valid.length > 0) onAdd(valid);
   }
 

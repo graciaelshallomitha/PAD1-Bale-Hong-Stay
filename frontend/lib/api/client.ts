@@ -51,6 +51,8 @@ function messageFor(status: number, body: unknown): { message: string; fieldErro
 function redirectToLogin(): void {
   if (typeof window === "undefined") return;
   if (window.location.pathname.startsWith(LOGIN_PATH)) return;
+  // Navigasi penuh disengaja: membuang seluruh state klien setelah sesi admin tidak sah.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(LOGIN_PATH);
 }
 

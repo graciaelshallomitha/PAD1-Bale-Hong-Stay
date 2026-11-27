@@ -4,11 +4,12 @@ import { ArrowRight, BedDouble, User } from "lucide-react";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import type { Room } from "@/lib/data/public";
+import { isLocalImageUrl } from "@/lib/api/assets";
 
 function RoomCard({ room }: { room: Room }) {
   return (
     <Link href={`/rooms/${room.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-xl shadow-md md:aspect-[3/3.6]">
-      <Image src={room.image} alt={room.name} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+      <Image src={room.image} alt={room.name} fill unoptimized={isLocalImageUrl(room.image)} sizes="(min-width:768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
       <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-0.5 font-body text-[11px] text-black">
         {room.available ? "Kamar Tersedia" : "Kamar Penuh"}

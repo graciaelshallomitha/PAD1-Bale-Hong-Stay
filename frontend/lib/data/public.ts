@@ -1,7 +1,8 @@
-// Sebagian masih DUMMY (facilities, faqs). Kamar kini dari lib/data/rooms.ts, review dari lib/data/reviews.ts.
+// Tipe bersama untuk komponen publik, plus teks cadangan (hero, contact) yang dipakai bila API profil
+// tidak tersedia saat build. Data kamar/review/FAQ/fasilitas berasal dari backend (lib/data/*.ts).
 import type { RoomSummary } from "@/lib/types/room";
 
-export type Room = RoomSummary; 
+export type Room = RoomSummary;
 export type Facility = { name: string };
 export type Review = { id: number; name: string; rating: number; text: string; createdAt: string };
 export type Faq = {
@@ -18,34 +19,9 @@ export const hero = {
   image: "/images/hero-balehong.jpg",
 };
 
-export const facilities: Facility[] = [
-  "AC", "Wifi", "Smart TV", "Water Heater", "Kamar Mandi Dalam", "Spring Bed & Selimut",
-  "Meja", "Lemari", "Parkir Indoor", "CCTV", "Co-Working Space", "Mushola",
-].map((name) => ({ name }));
-
-// REVISI 2: jadi 6 review supaya carousel Home punya 6 kartu
-export const reviews: Review[] = [1, 2, 3, 4, 5, 6].map((id) => ({
-  id, name: "Anonim", rating: 5, createdAt: `2026-01-0${id}`,
-  text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus tincidunt egestas lorem, ac sodales nisl viverra vitae.",
-}));
-
 export const contact = {
   address: "Jl. Tegalsari Raya No.86, Sorowajan, Kec. Banguntapan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55198",
   instagram: { label: "@balehong.stay", href: "https://instagram.com/balehong.stay" },
   tiktok: { label: "@balehong.stay", href: "https://tiktok.com/@balehong.stay" },
   whatsapp: { label: "0882236361771", href: "https://wa.me/62882236361771" },
 };
-
-// DUMMY: nanti diganti data dari Kelola FAQ (nama endpoint belum fix)
-export const faqs: Faq[] = [
-  {
-    id: 1,
-    question: "Frequently Asked Question - Question",
-    answer:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus tincidunt egestas lorem, ac sodales nisl viverra vitae. Ut vitae nisi lectus. Praesent tristique convallis turpis in semper. In consectetur non mi in blandit.",
-  },
-  { id: 2, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
-  { id: 3, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
-  { id: 4, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
-  { id: 5, question: "Frequently Asked Question - Question", answer: "Lorem ipsum dolor sit amet." },
-];

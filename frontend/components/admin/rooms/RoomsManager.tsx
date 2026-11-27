@@ -6,6 +6,7 @@ import { PageContent, PageHeader } from "@/components/admin/layout/PageHeader";
 import RoomForm from "@/components/admin/rooms/RoomForm";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import { Pill, PillRow } from "@/components/admin/ui/Pill";
+import { isApiError } from "@/lib/api/errors";
 import { createEmptyRoom, getRooms, saveRoom, validateRoom } from "@/lib/admin/rooms";
 import type { Facility, FieldErrors, FieldKey, Room, RoomImage, RoomStatus } from "@/lib/admin/rooms";
 
@@ -63,9 +64,12 @@ export default function RoomsManager() {
         setRooms(data);
         setDraft(data[0] ? structuredClone(data[0]) : createEmptyRoom());
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!ignore) {
-          setFeedback({ kind: "error", text: "Gagal memuat data kamar. Silakan muat ulang halaman." });
+          setFeedback({
+            kind: "error",
+            text: isApiError(error) ? error.message : "Gagal memuat data kamar. Silakan muat ulang halaman.",
+          });
         }
       });
 
@@ -107,14 +111,15 @@ export default function RoomsManager() {
   }
 
   function handleAddImages(files: File[]) {
-    // Object URLs are never revoked in this dummy version (small leak until refresh).
-    // Real API: upload the files, then use the URLs the server returns.
+    // Pratinjau memakai object URL; file diunggah saat "Simpan Perubahan" dikonfirmasi,
+    // lalu draft diganti dengan data dari server. (URL pratinjau dilepas oleh browser saat halaman ditutup.)
     const added: RoomImage[] = files.map((file) => ({
       id: crypto.randomUUID(),
       url: URL.createObjectURL(file),
       file,
     }));
     updateDraft((room) => ({ ...room, images: [...room.images, ...added] }));
+    setErrors((current) => ({ ...current, images: undefined }));
   }
 
   // --- switching rooms with a guard against losing unsaved edits ---
@@ -161,7 +166,8 @@ export default function RoomsManager() {
     setIsSaving(true);
 
     try {
-      const saved = await saveRoom(draft);
+      const previous = rooms?.find((room) => room.id === draft.id) ?? null;
+      const saved = await saveRoom(draft, previous);
 
       setRooms((current) => {
         if (!current) return [saved];
@@ -172,8 +178,11 @@ export default function RoomsManager() {
       setDraft(structuredClone(saved));
       setIsDirty(false);
       setFeedback({ kind: "success", text: "Perubahan berhasil disimpan." });
-    } catch {
-      setFeedback({ kind: "error", text: "Gagal menyimpan perubahan. Silakan coba lagi." });
+    } catch (error) {
+      setFeedback({
+        kind: "error",
+        text: isApiError(error) ? error.message : "Gagal menyimpan perubahan. Silakan coba lagi.",
+      });
     } finally {
       setIsSaving(false);
       setDialog(null);

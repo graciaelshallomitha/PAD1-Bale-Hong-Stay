@@ -48,4 +48,5 @@ export const aboutData = {
   },
 };
 
-export const BOOKING_WHATSAPP_NUMBER = "62882236361771"; 
+// Nomor cadangan: hanya dipakai bila profil brand dari backend belum memiliki nomor telepon.
+export const BOOKING_WHATSAPP_NUMBER = "62882236361771";

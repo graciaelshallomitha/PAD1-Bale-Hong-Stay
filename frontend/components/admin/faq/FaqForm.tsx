@@ -39,7 +39,7 @@ export default function FaqForm(props: FaqFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Edit mode: load the FAQ being edited.
-  // (Dummy data lives in the browser, so this must happen on the client.)
+  // (Data diambil dari API lewat token di browser, jadi ini harus berjalan di klien.)
   useEffect(() => {
     if (!faqId) return;
     let ignore = false;

@@ -6,6 +6,8 @@
 import { apiFetch } from "@/lib/api/client";
 import { resolveAssetUrl, safeHttpUrl } from "@/lib/api/assets";
 import { isApiError } from "@/lib/api/errors";
+import { loadOrFallback } from "@/lib/data/safe";
+import { DEFAULT_BOOKING_LINKS } from "@/lib/constants/booking-platforms";
 import type { ApiEnvelope, KamarDto } from "@/lib/api/dto";
 import type { RoomDetail, RoomSummary } from "@/lib/types/room";
 
@@ -49,9 +51,10 @@ export function toRoomDetail(dto: KamarDto): RoomDetail | null {
       .filter((f) => (f.kategori ?? GENERAL_ROOM_CATEGORY).trim().toLowerCase() === GENERAL_ROOM_CATEGORY)
       .map((f) => f.nama_fasilitas),
     bookingLinks: {
-      traveloka: safeHttpUrl(dto.link_traveloka),
-      agoda: safeHttpUrl(dto.link_agoda),
-      tiketcom: safeHttpUrl(dto.link_tiketcom),
+      traveloka: safeHttpUrl(dto.link_traveloka) ?? DEFAULT_BOOKING_LINKS.traveloka,
+      agoda: safeHttpUrl(dto.link_agoda) ?? DEFAULT_BOOKING_LINKS.agoda,
+      tiketcom: safeHttpUrl(dto.link_tiketcom) ?? DEFAULT_BOOKING_LINKS.tiketcom,
+      booking: DEFAULT_BOOKING_LINKS.booking,
     },
   };
 }
@@ -60,19 +63,20 @@ export const toSummary = ({ slug, name, bedType, capacity, available, image }: R
   slug, name, bedType, capacity, available, image,
 });
 
-// Bila API gagal, halaman tampil dengan daftar kosong dan kesalahannya dicatat di log server.
+// Kegagalan API: lihat lib/data/safe.ts (produksi melempar error agar cache ISR lama dipakai).
 export async function getRooms(): Promise<RoomSummary[]> {
-  try {
-    const response = await apiFetch<ApiEnvelope<KamarDto[]>>("/kamar");
-    return response.data.flatMap((dto) => {
-      const room = toRoomDetail(dto);
-      if (!room) console.warn(`[kamar] kamar #${dto.id} tidak punya slug, dilewati.`);
-      return room ? [toSummary(room)] : [];
-    });
-  } catch (error) {
-    console.error("[kamar] gagal mengambil daftar kamar dari API:", error);
-    return [];
-  }
+  return loadOrFallback(
+    "kamar",
+    async () => {
+      const response = await apiFetch<ApiEnvelope<KamarDto[]>>("/kamar");
+      return response.data.flatMap((dto) => {
+        const room = toRoomDetail(dto);
+        if (!room) console.warn(`[kamar] kamar #${dto.id} tidak punya slug, dilewati.`);
+        return room ? [toSummary(room)] : [];
+      });
+    },
+    [],
+  );
 }
 
 // 404 = slug memang tidak ada -> null (halaman menampilkan notFound()).

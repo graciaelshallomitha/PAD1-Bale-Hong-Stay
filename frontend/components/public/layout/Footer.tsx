@@ -21,7 +21,7 @@ export default async function Footer() {
             Desktop: wrapper "lg:contents" dilebur sehingga Explore & Find Us jadi kolom tengah & kanan. */}
         <div className="grid gap-10 px-4 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-0"> 
           <div>
-            <Image src="/images/logo-balehong-white.png" alt="Bale Hong" width={130} height={60} />
+            <Image src="/images/bale-hong-logo-white.png" alt="Bale Hong" width={130} height={60} />
             <p className="mt-6 font-body text-base font-light leading-relaxed text-white/80 lg:max-w-[420px]">{contact.address}</p>
           </div>
 

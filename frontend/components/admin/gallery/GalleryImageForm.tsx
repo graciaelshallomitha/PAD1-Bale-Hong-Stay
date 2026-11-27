@@ -48,7 +48,7 @@ export default function GalleryImageForm(props: GalleryImageFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Edit mode: load the image being edited.
-  // (Dummy data lives in the browser, so this must happen on the client.)
+  // (Data diambil dari API lewat token di browser, jadi ini harus berjalan di klien.)
   useEffect(() => {
     if (!imageId) return;
     let ignore = false;

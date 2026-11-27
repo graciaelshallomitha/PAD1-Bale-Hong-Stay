@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import BookingForm from "@/components/public/booking/BookingForm";
 import { getBookingWhatsapp } from "@/lib/data/profile";
+import { getRooms } from "@/lib/data/rooms";
 
 export const metadata: Metadata = {
   title: "Booking & Pertanyaan | Bale Hong Stay & Kost Eksklusif",
 };
 
-// DUMMY: nanti ambil dari Kelola Rooms (nama kamar harus mengikuti data admin,
-// bukan nama yang ditulis manual di sini).
-const roomTypes = ["Standard Room", "Twin Room", "Single Room"];
+// Dipakai bila daftar kamar belum bisa dimuat, supaya pengunjung tetap bisa bertanya lewat WhatsApp.
+const FALLBACK_ROOM_TYPE = "Tanyakan ketersediaan kamar";
 
 export default async function BookingPage() {
+  // Tipe kamar mengikuti data Kelola Rooms.
+  const rooms = await getRooms().catch(() => []);
+  const names = [...new Set(rooms.map((room) => room.name))];
+  const roomTypes = names.length > 0 ? names : [FALLBACK_ROOM_TYPE];
+
   // Nomor WhatsApp dari admin (Kelola Informasi, Kontak); nomor statis sebagai cadangan.
   const whatsappNumber = await getBookingWhatsapp();
 

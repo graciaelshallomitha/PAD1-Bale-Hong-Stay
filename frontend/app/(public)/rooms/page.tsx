@@ -16,11 +16,17 @@ export default async function RoomsPage() {
           <p className="mt-2 text-center text-forest/80">
             Temukan kamar yang sesuai dengan kebutuhan dan kenyamanan Anda.
           </p>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {rooms.map((room) => (
-              <RoomCard key={room.slug} room={room} />
-            ))}
-          </div>
+          {rooms.length === 0 ? (
+            <p className="mt-12 text-center text-forest/80">
+              Daftar kamar belum tersedia saat ini. Silakan kembali lagi nanti atau hubungi kami melalui WhatsApp.
+            </p>
+          ) : (
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {rooms.map((room) => (
+                <RoomCard key={room.slug} room={room} />
+              ))}
+            </div>
+          )}
         </Container>
       </section>
       <BookingSection />
