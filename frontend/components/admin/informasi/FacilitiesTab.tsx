@@ -255,18 +255,24 @@ export default function FacilitiesTab() {
           Belum ada fasilitas. Klik tombol + untuk menambah.
         </p>
       ) : (
-        <ul className="max-w-[640px] space-y-2.5">
-          {items.map((facility) => (
-            <li key={facility.id}>
-              <FacilityRow
-                facility={facility}
-                error={errors[facility.id] || undefined}
-                onRename={(name) => handleRename(facility.id, name)}
-                onRemove={() => handleRemoveRequest(facility)}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="mb-3 max-w-[640px] text-[14px] leading-5 font-light text-forest/70">
+            Hanya 12 fasilitas pertama yang tampil di Home. Nama yang sama persis dengan daftar ikon (mis. AC, Wifi,
+            CCTV) mendapat ikon sendiri; nama lain memakai ikon umum.
+          </p>
+          <ul className="max-w-[640px] space-y-2.5">
+            {items.map((facility) => (
+              <li key={facility.id}>
+                <FacilityRow
+                  facility={facility}
+                  error={errors[facility.id] || undefined}
+                  onRename={(name) => handleRename(facility.id, name)}
+                  onRemove={() => handleRemoveRequest(facility)}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <div className="mt-10">

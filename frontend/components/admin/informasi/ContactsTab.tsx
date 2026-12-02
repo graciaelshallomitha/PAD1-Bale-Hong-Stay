@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import InlineEditField from "@/components/admin/informasi/InlineEditField";
-import { FieldLabel } from "@/components/admin/informasi/parts";
+import { FieldHint, FieldLabel } from "@/components/admin/informasi/parts";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import { contacts } from "@/lib/admin/informasi";
 import type { Contact } from "@/lib/admin/informasi";
@@ -11,6 +11,22 @@ import { isHttpUrl } from "@/lib/admin/informasiForms";
 import { extractWhatsAppNumber } from "@/lib/data/siteProfile";
 
 const MAX_URL_LENGTH = 300; // our assumption, not in the design
+
+// Keterangan format tiap platform: contoh isian dan di mana tautannya dipakai di website.
+const CONTACT_GUIDE: Record<string, { placeholder: string; hint: string }> = {
+  whatsapp: {
+    placeholder: "https://wa.me/6281234567890",
+    hint: "Diawali https://wa.me/62 lalu nomor tanpa angka 0 di depan, tanpa spasi atau tanda +. Contoh: https://wa.me/6281234567890. Nomor ini juga dipakai untuk tombol WhatsApp dan formulir Booking.",
+  },
+  instagram: {
+    placeholder: "https://www.instagram.com/akun",
+    hint: "Diawali https://www.instagram.com/ lalu nama akun. Contoh: https://www.instagram.com/balehong.stay. Tampil di footer dan halaman About.",
+  },
+  tiktok: {
+    placeholder: "https://www.tiktok.com/@akun",
+    hint: "Diawali https://www.tiktok.com/ lalu @nama akun. Contoh: https://www.tiktok.com/@balehong.stay. Tampil di footer, halaman About, dan tautan profil pada bagian media sosial di Home.",
+  },
+};
 
 type Feedback = { kind: "success" | "error"; text: string } | null;
 
@@ -144,8 +160,10 @@ export default function ContactsTab() {
                 errorId={`${contact.id}-error`}
                 maxLength={MAX_URL_LENGTH}
                 inputMode="url"
+                placeholder={CONTACT_GUIDE[contact.id]?.placeholder}
                 error={errors[contact.id] || undefined}
               />
+              {CONTACT_GUIDE[contact.id] && <FieldHint>{CONTACT_GUIDE[contact.id].hint}</FieldHint>}
             </li>
           ))}
         </ul>

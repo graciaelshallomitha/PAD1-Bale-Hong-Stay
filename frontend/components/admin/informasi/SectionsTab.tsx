@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import ManagedList from "@/components/admin/informasi/ManagedList";
 import { EditLink, FieldLabel, ValueBox } from "@/components/admin/informasi/parts";
 import { sections } from "@/lib/admin/informasi";
@@ -18,6 +20,25 @@ export default function SectionsTab() {
 
           <FieldLabel className="mt-2">Judul</FieldLabel>
           <ValueBox>{section.title}</ValueBox>
+
+          {section.image && (
+            <>
+              <FieldLabel className="mt-2">Gambar</FieldLabel>
+              <div className="relative aspect-[4/3] w-full max-w-[220px] overflow-hidden rounded-[6px] border border-forest bg-cream">
+                <Image
+                  src={section.image.url}
+                  alt={`Gambar section ${section.name}`}
+                  fill
+                  unoptimized
+                  sizes="220px"
+                  className="object-cover"
+                />
+              </div>
+              {!section.image.isCustom && (
+                <p className="mt-1 text-[14px] leading-5 font-light text-forest/70">Gambar bawaan Bale Hong.</p>
+              )}
+            </>
+          )}
 
           <FieldLabel className="mt-2">Deskripsi</FieldLabel>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-[29px]">

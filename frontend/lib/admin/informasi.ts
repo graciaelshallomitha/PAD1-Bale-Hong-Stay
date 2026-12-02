@@ -15,9 +15,14 @@ import { GENERAL_FACILITY_CATEGORY } from "@/lib/api/dto";
 import type { ApiEnvelope, FasilitasDto, PeraturanDto, ProfilBrandDto, TempatTerdekatDto } from "@/lib/api/dto";
 import { getProfile, updateProfile } from "@/lib/api/profile";
 import type { ProfilePatch } from "@/lib/api/profile";
-import { extractWhatsAppNumber, whatsappUrl } from "@/lib/data/siteProfile";
+import { aboutData } from "@/lib/data/about";
+import { hero } from "@/lib/data/public";
+import { extractWhatsAppNumber, uploadedProfileImage, whatsappUrl } from "@/lib/data/siteProfile";
 
-export type Section = { id: string; name: string; title: string; description: string };
+// image: hanya ada pada section yang punya gambar (Home dan About).
+// url = gambar yang saat ini tampil di website; isCustom = false bila masih gambar bawaan.
+export type SectionImage = { url: string; isCustom: boolean };
+export type Section = { id: string; name: string; title: string; description: string; image?: SectionImage };
 export type GeneralFacility = { id: string; name: string };
 export type Contact = { id: string; name: string; url: string };
 export type Rule = { id: string; title: string; description: string };
@@ -46,16 +51,43 @@ const SECTION_FIELDS = [
   { id: "vision", name: "Our Vision", title: "visi", description: "misi" }, // judul = visi, deskripsi = misi
 ] as const;
 
-function toSections(profile: ProfilBrandDto | null): Section[] {
-  return SECTION_FIELDS.map((field) => ({
-    id: field.id,
-    name: field.name,
-    title: profile?.[field.title] ?? "",
-    description: profile?.[field.description] ?? "",
-  }));
+// Gambar section: kolom upload di BE, dan gambar cadangan yang tampil di website bila belum diunggah.
+// Our Vision tidak punya gambar.
+const SECTION_IMAGES = {
+  home: { upload: "hero_image", path: "hero_image", url: "hero_image_url", fallback: hero.image },
+  about: { upload: "cerita_image", path: "cerita_image", url: "cerita_image_url", fallback: aboutData.story.image },
+} as const;
+
+type ImageSectionId = keyof typeof SECTION_IMAGES;
+
+const hasImage = (id: string): id is ImageSectionId => Object.prototype.hasOwnProperty.call(SECTION_IMAGES, id);
+
+function toSectionImage(id: ImageSectionId, profile: ProfilBrandDto | null): SectionImage {
+  const config = SECTION_IMAGES[id];
+  const uploaded = uploadedProfileImage(profile?.[config.path], profile?.[config.url]);
+  return uploaded ? { url: uploaded, isCustom: true } : { url: config.fallback, isCustom: false };
 }
 
-export const sections: Collection<Section> = {
+function toSections(profile: ProfilBrandDto | null): Section[] {
+  return SECTION_FIELDS.map((field) => {
+    const section: Section = {
+      id: field.id,
+      name: field.name,
+      title: profile?.[field.title] ?? "",
+      description: profile?.[field.description] ?? "",
+    };
+    return hasImage(field.id) ? { ...section, image: toSectionImage(field.id, profile) } : section;
+  });
+}
+
+export const sections: Collection<Section> & {
+  // Sama seperti update, tetapi boleh disertai berkas gambar baru (dikirim sebagai multipart).
+  updateWithImage(
+    id: string,
+    input: Partial<Pick<Section, "title" | "description">>,
+    image: File | null,
+  ): Promise<Section>;
+} = {
   async list() {
     return toSections(await getProfile());
   },
@@ -77,6 +109,22 @@ export const sections: Collection<Section> = {
     if (input.description !== undefined) patch[field.description] = input.description;
 
     const saved = await updateProfile(patch);
+    return toSections(saved).find((section) => section.id === id) as Section;
+  },
+
+  async updateWithImage(id, input, image) {
+    // Tanpa gambar baru: jalur JSON yang lama, tidak berubah.
+    if (!image || !hasImage(id)) return this.update(id, input);
+
+    const field = SECTION_FIELDS.find((item) => item.id === id);
+    if (!field) throw new Error("Section tidak ditemukan.");
+
+    const form = new FormData();
+    if (input.title !== undefined) form.append(field.title, input.title);
+    if (input.description !== undefined) form.append(field.description, input.description);
+    form.append(SECTION_IMAGES[id].upload, image);
+
+    const saved = await updateProfile(form);
     return toSections(saved).find((section) => section.id === id) as Section;
   },
 };
