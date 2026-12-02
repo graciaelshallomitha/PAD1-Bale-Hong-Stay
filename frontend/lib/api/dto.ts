@@ -43,6 +43,13 @@ export type ProfilBrandDto = {
   cerita_description: string | null;
   visi: string | null;
   misi: string | null;
+  // Gambar section Home (hero) dan About (cerita), dikelola admin di Kelola Informasi.
+  // Opsional: data lama / respons tiruan boleh tidak memilikinya. Path bawaan BE
+  // (profil/home-default.png, profil/about-default.png) = admin belum mengunggah gambar.
+  hero_image?: string | null;
+  hero_image_url?: string | null;
+  cerita_image?: string | null;
+  cerita_image_url?: string | null;
   // Link video TikTok (Kelola Konten). Opsional: data lama / respons tiruan boleh tidak memilikinya.
   video_1?: string | null;
   video_2?: string | null;

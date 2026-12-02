@@ -1,7 +1,7 @@
 // Fungsi murni untuk mengubah profil brand dari API menjadi data halaman publik.
 // Aturannya: nilai dari admin dipakai bila terisi, bila kosong dipakai data statis
 // (supaya halaman tidak pernah kosong atau menampilkan tautan buatan).
-import { safeHttpUrl } from "@/lib/api/assets";
+import { resolveAssetUrl, safeHttpUrl } from "@/lib/api/assets";
 import type { ProfilBrandDto } from "@/lib/api/dto";
 import type { aboutData } from "@/lib/data/about";
 
@@ -104,15 +104,41 @@ const filled = (value: string | null | undefined) => (value ?? "").trim();
 // teks bebas dianggap belum diisi). Nilai asli dikembalikan apa adanya, tanpa normalisasi.
 const cleanLink = (value: string | null | undefined) => (safeHttpUrl(value) ? filled(value) : "");
 
+// ---- Gambar section (Home dan About) -------------------------------------
+// BE selalu mengisi hero_image / cerita_image dengan path bawaan (placeholder) sebelum admin
+// mengunggah gambar sendiri. Path bawaan itu BUKAN gambar sungguhan, jadi dianggap "belum ada"
+// dan halaman memakai gambar statis (public/images) sebagai cadangan.
+const DEFAULT_PROFILE_IMAGES = ["profil/home-default.png", "profil/about-default.png"];
+
+const isDefaultProfileImage = (value: string) => DEFAULT_PROFILE_IMAGES.some((name) => value.endsWith(name));
+
+/**
+ * URL gambar unggahan admin yang siap dipakai di <Image>, atau null bila admin belum
+ * mengunggah gambar (path bawaan, kosong, atau URL tidak aman).
+ */
+export function uploadedProfileImage(
+  path: string | null | undefined,
+  url: string | null | undefined,
+): string | null {
+  const storedPath = filled(path);
+  const storedUrl = filled(url);
+  if (storedPath && isDefaultProfileImage(storedPath)) return null;
+  if (storedUrl && isDefaultProfileImage(storedUrl)) return null;
+  return resolveAssetUrl(storedUrl);
+}
+
 // ---- Home ---------------------------------------------------------------
-export function mergeHero<T extends { title: string; description: string }>(
+export function mergeHero<T extends { title: string; description: string; image?: string }>(
   base: T,
   profile: ProfilBrandDto | null,
 ): T {
+  const image = uploadedProfileImage(profile?.hero_image, profile?.hero_image_url);
+
   return {
     ...base,
     title: filled(profile?.hero_title) || base.title,
     description: filled(profile?.hero_description) || base.description,
+    ...(image ? { image } : {}),
   };
 }
 
@@ -138,6 +164,7 @@ export function buildContact<C extends ContactData>(base: C, profile: ProfilBran
 export function buildAboutData(base: AboutData, profile: ProfilBrandDto | null): AboutData {
   const storyTitle = filled(profile?.cerita_title);
   const storyText = filled(profile?.cerita_description);
+  const storyImage = uploadedProfileImage(profile?.cerita_image, profile?.cerita_image_url);
   const vision = filled(profile?.visi).replace(/^[“"]+|[”"]+$/g, "");
 
   const instagram = cleanLink(profile?.instagram);
@@ -158,6 +185,7 @@ export function buildAboutData(base: AboutData, profile: ProfilBrandDto | null):
       // Desain: baris 1 tetap "Bale Hong", baris 2 = judul dari admin.
       titleLines: storyTitle ? [base.story.titleLines[0], storyTitle] : base.story.titleLines,
       description: storyText || base.story.description,
+      image: storyImage ?? base.story.image,
     },
     vision: {
       ...base.vision,

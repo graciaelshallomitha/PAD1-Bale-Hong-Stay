@@ -14,6 +14,7 @@ type InlineEditFieldProps = {
   maxLength: number;
   error?: string;
   inputMode?: "url" | "text";
+  placeholder?: string; // contoh isian, tampil saat kolom kosong
   trailing?: ReactNode; // buttons OUTSIDE the box, on the right (e.g. delete)
 };
 
@@ -28,6 +29,7 @@ export default function InlineEditField({
   maxLength,
   error,
   inputMode,
+  placeholder,
   trailing,
 }: InlineEditFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,6 +52,7 @@ export default function InlineEditField({
             readOnly={!isEditing}
             maxLength={maxLength}
             inputMode={inputMode}
+            placeholder={placeholder}
             autoComplete="off"
             aria-label={ariaLabel}
             aria-invalid={Boolean(error)}

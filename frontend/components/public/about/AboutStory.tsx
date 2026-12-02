@@ -1,5 +1,6 @@
 import Image from "next/image";
 import SectionEyebrow from "@/components/public/SectionEyebrow";
+import { isLocalImageUrl } from "@/lib/api/assets";
 import { getAboutData } from "@/lib/data/profile";
 
 export default async function AboutStory() {
@@ -39,6 +40,7 @@ export default async function AboutStory() {
               alt={imageAlt}
               fill
               priority
+              unoptimized={isLocalImageUrl(image)}
               sizes="(min-width: 1024px) 560px, 100vw"
               className="object-cover"
             />

@@ -3,6 +3,7 @@ import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { ROUTES } from "@/lib/constants/navigation";
 import type { hero } from "@/lib/data/public";
+import { isLocalImageUrl } from "@/lib/api/assets";
 
 export default function HeroSection({ data }: { data: typeof hero }) {
   return (
@@ -24,7 +25,7 @@ export default function HeroSection({ data }: { data: typeof hero }) {
         <div className="relative">
           <div aria-hidden className="absolute -right-3 -top-3 h-full w-full rounded-xl border border-gold/60 lg:-right-5 lg:-top-5" />
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl lg:aspect-[1.1/1]">
-            <Image src={data.image} alt="Bale Hong Stay" fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={data.image} alt="Bale Hong Stay" fill priority unoptimized={isLocalImageUrl(data.image)} sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
           </div>
         </div>
       </Container>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import InlineEditField from "@/components/admin/informasi/InlineEditField";
-import { DeleteButton, FieldLabel } from "@/components/admin/informasi/parts";
+import { DeleteButton, FieldHint, FieldLabel } from "@/components/admin/informasi/parts";
 import ConfirmDialog from "@/components/admin/ui/ConfirmDialog";
 import FloatingAddButton from "@/components/admin/ui/FloatingAddButton";
 import Icon from "@/components/admin/ui/Icon";
@@ -104,6 +104,7 @@ function PlaceRow({
             autoFocus={place.isNew}
             maxLength={MAX_NAME}
             autoComplete="off"
+            placeholder="mis. Ambarrukmo Plaza"
             aria-label="Fasilitas setempat"
             aria-invalid={Boolean(nameError)}
             onChange={(event) => onChange("name", event.target.value)}
@@ -118,6 +119,7 @@ function PlaceRow({
             readOnly={!isEditing}
             maxLength={MAX_DISTANCE}
             autoComplete="off"
+            placeholder="2,5 km"
             aria-label="Jarak"
             aria-invalid={Boolean(distanceError)}
             onChange={(event) => onChange("distance", event.target.value)}
@@ -335,8 +337,13 @@ export default function LocationTab() {
             editLabel="Ubah lokasi"
             errorId="location-address-error"
             maxLength={MAX_ADDRESS}
+            placeholder="Jl. ..., Kelurahan, Kecamatan, Kabupaten/Kota"
             error={errors.address || undefined}
           />
+          <FieldHint>
+            Tulis alamat selengkap mungkin (jalan, kelurahan, kecamatan, kota). Alamat ini dipakai untuk membuat peta yang
+            tampil di halaman About dan detail kamar, serta ditampilkan di footer.
+          </FieldHint>
         </div>
 
         <div>
@@ -352,8 +359,14 @@ export default function LocationTab() {
             errorId="location-maps-error"
             maxLength={MAX_URL}
             inputMode="url"
+            placeholder="https://maps.app.goo.gl/..."
             error={errors.mapsUrl || undefined}
           />
+          <FieldHint>
+            Link untuk tombol “Buka Google Maps”. Buka Google Maps, cari lokasi Bale Hong, tekan Bagikan, lalu salin link
+            (diawali https://maps.app.goo.gl/ atau https://www.google.com/maps/). Peta yang tampil dibuat dari alamat di
+            atas, bukan dari link ini.
+          </FieldHint>
         </div>
       </div>
 
@@ -374,6 +387,11 @@ export default function LocationTab() {
               </span>
               <span className="w-[94px] shrink-0 sm:w-[97px]" />
             </div>
+
+            <FieldHint className="mb-2">
+              Isi jarak atau waktu tempuh beserta satuannya, mis. 2,5 km atau 10 menit. Angka saja akan tampil tanpa
+              satuan di website.
+            </FieldHint>
 
             <ul className="space-y-2.5">
               {draft.places.map((place) => (

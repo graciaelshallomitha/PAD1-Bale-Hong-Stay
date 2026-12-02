@@ -47,6 +47,24 @@ export function FieldLabel({
   );
 }
 
+// Keterangan kecil di bawah sebuah kolom (format yang diterima, contoh, di mana nilainya tampil).
+// Gayanya sama dengan keterangan di Kelola Konten.
+export function FieldHint({
+  children,
+  id,
+  className = "",
+}: {
+  children: ReactNode;
+  id?: string;
+  className?: string;
+}) {
+  return (
+    <p id={id} className={`mt-1 text-[14px] leading-5 font-light text-forest/70 ${className}`}>
+      {children}
+    </p>
+  );
+}
+
 // A read-only value. Plain text only (React escapes it); it grows with long
 // text instead of cutting it off.
 export function ValueBox({

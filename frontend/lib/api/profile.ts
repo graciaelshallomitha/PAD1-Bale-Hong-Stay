@@ -12,7 +12,9 @@ export async function getProfile(): Promise<ProfilBrandDto | null> {
 
 // PUT /api/admin/profil-brand memperbarui baris profil tanpa perlu id
 // (BE membuatnya bila belum ada). Cukup kirim kolom yang berubah.
-export async function updateProfile(patch: ProfilePatch): Promise<ProfilBrandDto> {
+// FormData dipakai saat ada berkas gambar (hero_image / cerita_image): apiFetch mengirimnya
+// sebagai multipart dan menambahkan _method=PUT (method spoofing untuk Laravel).
+export async function updateProfile(patch: ProfilePatch | FormData): Promise<ProfilBrandDto> {
   const res = await apiFetch<ApiEnvelope<ProfilBrandDto>>("/admin/profil-brand", {
     method: "PUT",
     body: patch,
