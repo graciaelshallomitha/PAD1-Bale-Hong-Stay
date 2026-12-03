@@ -19,7 +19,20 @@ export default function SectionsTab() {
           <ValueBox>{section.name}</ValueBox>
 
           <FieldLabel className="mt-2">Judul</FieldLabel>
-          <ValueBox>{section.title}</ValueBox>
+          {section.id === "vision" ? (
+            // Our Vision hanya punya Judul, jadi tombol edit ada di baris ini.
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-[29px]">
+              <ValueBox className="sm:flex-1">{section.title}</ValueBox>
+              <div className="flex justify-end">
+                <EditLink
+                  href={`/admin/informasi/edit/section/${section.id}`}
+                  label={`Edit section ${section.name}`}
+                />
+              </div>
+            </div>
+          ) : (
+            <ValueBox>{section.title}</ValueBox>
+          )}
 
           {section.image && (
             <>
@@ -40,16 +53,20 @@ export default function SectionsTab() {
             </>
           )}
 
-          <FieldLabel className="mt-2">Deskripsi</FieldLabel>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-[29px]">
-            <ValueBox className="sm:flex-1">{section.description}</ValueBox>
-            <div className="flex justify-end">
-              <EditLink
-                href={`/admin/informasi/edit/section/${section.id}`}
-                label={`Edit section ${section.name}`}
-              />
-            </div>
-          </div>
+          {section.id !== "vision" && (
+            <>
+              <FieldLabel className="mt-2">Deskripsi</FieldLabel>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-[29px]">
+                <ValueBox className="sm:flex-1">{section.description}</ValueBox>
+                <div className="flex justify-end">
+                  <EditLink
+                    href={`/admin/informasi/edit/section/${section.id}`}
+                    label={`Edit section ${section.name}`}
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </article>
       )}
     />

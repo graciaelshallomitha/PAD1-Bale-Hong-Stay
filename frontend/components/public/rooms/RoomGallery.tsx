@@ -16,7 +16,9 @@ export default function RoomGallery({ images, roomName }: { images: string[]; ro
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
           <Image src={images[active]} alt={`${roomName} foto ${active + 1}`} fill priority unoptimized={isLocalImageUrl(images[active])} sizes="100vw" className="object-cover" />
         </div>
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+        {/* p-1 + -mx-1: ring thumbnail aktif (ring-2) keluar 2px dari kotaknya, jadi butuh ruang di semua sisi
+            agar tidak terpotong oleh overflow-x-auto. -mx-1 menjaga tepi kiri tetap sejajar dengan foto besar. */}
+        <div className="-mx-1 mt-1 flex gap-2 overflow-x-auto p-1">
           {images.map((src, i) => (
             <button
               key={`${src}-${i}`}

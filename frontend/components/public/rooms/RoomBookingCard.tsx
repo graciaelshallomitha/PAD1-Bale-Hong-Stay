@@ -1,11 +1,11 @@
 // components/public/rooms/RoomBookingCard.tsx
 // Isi kartu: nama kamar, tipe bed, kapasitas, harga + tab periode, dan "Cek Harga & Ketersediaan"
-// (daftar link vertikal: Traveloka, Agoda, Tiket.com, Booking.com).
+// (daftar link vertikal: Traveloka, Agoda, Tiket.com, Trip.com, Booking.com).
 // Posisi (kolom kanan + sticky) diatur oleh halaman, bukan oleh komponen ini.
 "use client"; // ada state untuk tab Harian/Mingguan/Bulanan
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Bed, User } from "lucide-react";
+import { ArrowUpRight, Bed, Globe, User } from "lucide-react";
 import type { RoomDetail } from "@/lib/types/room";
 import { formatRupiah } from "@/lib/data/format";
 
@@ -16,13 +16,17 @@ const PERIODS = [
 ] as const;
 
 // Selalu ditampilkan semua (walau link belum ada), supaya tiap kamar punya set yang sama.
-// Logo: public/icons/publicpage/booking/<logo>
-const PLATFORMS = [
+// Logo: public/icons/publicpage/booking/<logo>. Tanpa `logo` (mis. Trip.com) dipakai ikon umum;
+// untuk memasang logo, taruh berkasnya di folder itu lalu isi `logo` (mis. logo: "tripcom.png").
+type Platform = { key: keyof RoomDetail["bookingLinks"]; label: string; logo?: string };
+
+const PLATFORMS: readonly Platform[] = [
   { key: "traveloka", label: "Traveloka", logo: "traveloka.png" },
   { key: "agoda", label: "Agoda", logo: "agoda.png" },
   { key: "tiketcom", label: "Tiket.com", logo: "tiketcom.webp" },
+  { key: "tripcom", label: "Trip.com" },
   { key: "booking", label: "Booking.com", logo: "booking.png" },
-] as const;
+];
 
 const ROW = "flex items-center gap-4 rounded-lg border border-brand/15 bg-white px-4 py-3";
 
@@ -83,13 +87,19 @@ export default function RoomBookingCard({ room }: Props) {
             const href = room.bookingLinks[p.key];
             const content = (
               <>
-                <Image
-                  src={`/icons/publicpage/booking/${p.logo}`}
-                  alt=""
-                  width={40}
-                  height={32}
-                  className="h-8 w-10 shrink-0 object-contain"
-                />
+                {p.logo ? (
+                  <Image
+                    src={`/icons/publicpage/booking/${p.logo}`}
+                    alt=""
+                    width={40}
+                    height={32}
+                    className="h-8 w-10 shrink-0 object-contain"
+                  />
+                ) : (
+                  <span aria-hidden className="flex h-8 w-10 shrink-0 items-center justify-center text-brand">
+                    <Globe strokeWidth={1.5} className="size-6" />
+                  </span>
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="block text-base text-forest">{p.label}</span>
                   <span className="block text-sm text-forest/60">Lihat harga di {p.label}</span>

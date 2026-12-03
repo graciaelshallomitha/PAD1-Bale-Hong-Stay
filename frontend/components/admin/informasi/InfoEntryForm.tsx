@@ -52,6 +52,8 @@ export default function InfoEntryForm({ kind, id }: InfoEntryFormProps) {
   const [newPreviewUrl, setNewPreviewUrl] = useState<string | null>(null);
   const [imageError, setImageError] = useState("");
   const hasImageField = id !== undefined && Boolean(def.image?.ids.includes(id));
+  // Kolom yang tampil dan divalidasi (sebagian kolom disembunyikan untuk id tertentu, mis. Our Vision).
+  const visibleFields = def.fields.filter((field) => !field.hiddenFor?.(id));
 
   const backHref = infoTabHref(def.tab);
 
@@ -116,7 +118,7 @@ export default function InfoEntryForm({ kind, id }: InfoEntryFormProps) {
 
     // Client-side validation is for UX only; Laravel must validate again.
     const found: Values = {};
-    for (const field of def.fields) {
+    for (const field of visibleFields) {
       if (field.readOnly) continue;
       const value = trimmed[field.key];
       if (!value) found[field.key] = `${field.label} wajib diisi.`;
@@ -179,7 +181,7 @@ export default function InfoEntryForm({ kind, id }: InfoEntryFormProps) {
           {loadState === "ready" && (
             <form onSubmit={handleSubmit} noValidate>
               <div className="space-y-4">
-                {def.fields.map((field) => {
+                {visibleFields.map((field) => {
                   const fieldId = `info-${field.key}`;
                   const error = errors[field.key];
                   const hintText = typeof field.hint === "function" ? field.hint(id) : field.hint;

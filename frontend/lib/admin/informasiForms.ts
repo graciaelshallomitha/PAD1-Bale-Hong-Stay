@@ -18,6 +18,8 @@ export type FieldDef = {
   // Keterangan di bawah kolom. Boleh berupa fungsi dari id data yang diedit
   // (mis. Section Home, About, dan Our Vision punya keterangan berbeda).
   hint?: string | ((id: string | undefined) => string | undefined);
+  // Kolom disembunyikan (tidak ditampilkan dan tidak divalidasi) untuk id tertentu.
+  hiddenFor?: (id: string | undefined) => boolean;
 };
 
 // Kolom gambar opsional pada form edit (hanya untuk id yang tercantum di `ids`).
@@ -46,7 +48,6 @@ const SECTION_TITLE_HINT: Record<string, string> = {
 const SECTION_DESCRIPTION_HINT: Record<string, string> = {
   home: "Tampil di bawah judul pada halaman Home.",
   about: "Tampil sebagai cerita Bale Hong pada halaman About.",
-  vision: "Saat ini bagian ini belum ditampilkan di website; hanya Judul yang tampil.",
 };
 
 // Only http(s) links are accepted. Stored links end up in href attributes on
@@ -75,6 +76,8 @@ export const ENTRY_FORMS = {
         maxLength: 1000,
         multiline: true,
         hint: (id) => (id ? SECTION_DESCRIPTION_HINT[id] : undefined),
+        // Our Vision hanya memakai Judul (kutipan visi); deskripsi/misi tidak ditampilkan di website.
+        hiddenFor: (id) => id === "vision",
       },
     ],
     // Gambar hanya untuk Home dan About (Our Vision tanpa gambar).
@@ -85,7 +88,9 @@ export const ENTRY_FORMS = {
     },
     loadImage: async (id) => (await sections.get(id))?.image ?? null,
     update: async (id, v, extras) => {
-      await sections.updateWithImage(id, { title: v.title, description: v.description }, extras?.image ?? null);
+      // Our Vision: kirim Judul saja, sehingga isi misi lama di database tidak tertimpa.
+      const input = id === "vision" ? { title: v.title } : { title: v.title, description: v.description };
+      await sections.updateWithImage(id, input, extras?.image ?? null);
     },
   },
 

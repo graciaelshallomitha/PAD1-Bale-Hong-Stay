@@ -18,7 +18,7 @@ export type RoomDetail = RoomSummary & {
   facilities: string[]; // nama fasilitas kamar (diketik admin)
   images: string[]; // galeri
   // Link platform booking: link per kamar dari admin, bila kosong memakai link bawaan (lib/constants/booking-platforms.ts)
-  bookingLinks: { traveloka?: string; agoda?: string; tiketcom?: string; booking?: string };
+  bookingLinks: { traveloka?: string; agoda?: string; tiketcom?: string; tripcom?: string; booking?: string };
 };
 
 export type Rule = { id: number; title: string; description: string };
