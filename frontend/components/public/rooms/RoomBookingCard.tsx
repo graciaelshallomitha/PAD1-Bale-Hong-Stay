@@ -22,9 +22,9 @@ type Platform = { key: keyof RoomDetail["bookingLinks"]; label: string; logo?: s
 
 const PLATFORMS: readonly Platform[] = [
   { key: "traveloka", label: "Traveloka", logo: "traveloka.png" },
-  { key: "agoda", label: "Agoda", logo: "agoda.png" },
+  { key: "agoda", label: "Agoda", logo: "agoda.png" }, 
   { key: "tiketcom", label: "Tiket.com", logo: "tiketcom.webp" },
-  { key: "tripcom", label: "Trip.com" },
+  { key: "tripcom", label: "Trip.com", logo: "trip-com.png" }, 
   { key: "booking", label: "Booking.com", logo: "booking.png" },
 ];
 
